@@ -386,6 +386,12 @@ private slots:
         QCOMPARE(t.frames(), s.frames());
         QVERIFY(!Files::loadSample(dir.filePath("missing.wav"), t).isEmpty());
         QVERIFY(!Files::readWav("RIFF....WAVEjunk", t).isEmpty());
+        // ffmpeg, which reads MP3 and others for us, cannot know the size in advance.
+        QByteArray streamed = Files::sampleToWav(s);
+        streamed.truncate(44 + s.frames() * 2);
+        streamed.replace(40, 4, QByteArray(4, char(0xFF)));
+        QCOMPARE(Files::readWav(streamed, t), QString());
+        QCOMPARE(t.data->pcm, s.data->pcm);
     }
 
     void exporting()

@@ -28,7 +28,9 @@ QString readWav(const QByteArray &bytes, Sample &out)
         while (in.pos() + 8 <= in.size()) {
             const QByteArray id = in.bytes(4);
             // Programs that stream WAV files write a dummy size; trust the file.
-            const qint64 size = std::min<qint64>(in.u32(), in.size() - in.pos());
+            // (Read it first: the position must be the one after the size.)
+            const qint64 stated = in.u32();
+            const qint64 size = std::min<qint64>(stated, in.size() - in.pos());
             const qint64 next = std::min<qint64>(in.pos() + size + (size & 1), in.size());
             if (id == "fmt " && size >= 16) {
                 format = in.u16();
