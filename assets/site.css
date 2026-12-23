@@ -152,3 +152,5 @@ h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
 @media (max-width: 760px) { .bottom .wrap { grid-template-columns: 1fr 1fr; } .bottom .about { grid-column: 1 / -1; } }
 @media print { .top, .bottom, .side, .pager { display: none; } .reader { display: block; } .paper { border: 0; } }
 @media (max-width: 480px) { .tabs [role="tab"] svg { display: none; } }
+pre.wrap-text { white-space: pre-wrap; }
+pre.wrap-text code { overflow-wrap: anywhere; }
