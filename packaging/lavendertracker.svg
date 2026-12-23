@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#2a2340"/>
+  <path d="M32 56V20" stroke="#7fbf8f" stroke-width="3" stroke-linecap="round"/>
+  <rect x="23.0" y="10.0" width="8.0" height="4.6" rx="2.2" fill="#cdb8ff"/>
+  <rect x="33" y="12.0" width="8.0" height="4.6" rx="2.2" fill="#b79ff5"/>
+  <rect x="21.9" y="16.4" width="9.1" height="4.6" rx="2.2" fill="#b79ff5"/>
+  <rect x="33" y="18.4" width="9.1" height="4.6" rx="2.2" fill="#9a7cf0"/>
+  <rect x="20.8" y="22.8" width="10.2" height="4.6" rx="2.2" fill="#9a7cf0"/>
+  <rect x="33" y="24.8" width="10.2" height="4.6" rx="2.2" fill="#cdb8ff"/>
+  <rect x="19.7" y="29.2" width="11.3" height="4.6" rx="2.2" fill="#cdb8ff"/>
+  <rect x="33" y="31.2" width="11.3" height="4.6" rx="2.2" fill="#b79ff5"/>
+  <rect x="18.6" y="35.6" width="12.4" height="4.6" rx="2.2" fill="#b79ff5"/>
+  <rect x="33" y="37.6" width="12.4" height="4.6" rx="2.2" fill="#9a7cf0"/>
+  <rect x="17.5" y="42.0" width="13.5" height="4.6" rx="2.2" fill="#9a7cf0"/>
+  <rect x="33" y="44.0" width="13.5" height="4.6" rx="2.2" fill="#cdb8ff"/>
+</svg>

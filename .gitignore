@@ -1,0 +1,8 @@
+# Built by CMake
+/build*/
+
+# Editors
+.vscode/
+.idea/
+*.user
+*~

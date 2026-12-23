@@ -1,0 +1,104 @@
+# Lavender Tracker
+
+A music tracker in the tradition of Impulse Tracker, Schism Tracker and OpenMPT, made for people who have never used one. You write music by filling in a grid. The program explains every part of itself while you work.
+
+![The pattern editor playing the demo song](docs/pattern.png)
+
+## Build and run
+
+You need a C++17 compiler, CMake 3.16 or newer, Qt (5.15 or 6) and SDL2.
+
+On Ubuntu or Debian:
+
+```bash
+sudo apt install build-essential cmake qtbase5-dev libsdl2-dev
+```
+
+Then, in this folder:
+
+```bash
+cmake -B build
+```
+
+```bash
+cmake --build build -j4
+```
+
+```bash
+./build/lavendertracker
+```
+
+To add it to your applications menu:
+
+```bash
+sudo cmake --install build
+```
+
+## New to trackers?
+
+Start the program and choose **Take the guided tour**. It builds a first beat with you in about five minutes, and notices by itself when you have done each step. After that, help is always near:
+
+- **The Helper** on the right says in plain English what the cell under the cursor does. For example, D04 is shown as "Slides the volume down by 4 on every tick: 20 per row, out of 64".
+- **Point at anything** and the Helper and a tooltip explain it, with its shortcut.
+- **Enter** in the pattern opens a list of all effects, with explanations, sliders and a Listen button. Nobody has to learn hexadecimal codes.
+- **F1** opens the manual: 20 pages, from "What is a tracker?" to recipes and a glossary.
+- **Ctrl+F** finds commands, effects, sounds and manual pages by what you type.
+- **File, Open the demo song** shows a finished song with notes on how it was made.
+
+## Keys
+
+The keys follow a few rules, so there is little to memorise.
+
+| Key | What it does |
+|---|---|
+| Space | Play this pattern, or stop |
+| Ctrl+Space | Play the whole song |
+| Shift+Space | Play from the cursor |
+| Z S X D C V ... and Q 2 W 3 E R ... | The piano: lower and upper octave |
+| 1, Shift+1 | Note off, note cut |
+| Enter | Choose an effect |
+| Tab, Shift+Tab | Next and previous channel |
+| Shift + movement | Select |
+| Alt+Up, Alt+Down | Raise or lower the note or value |
+| Alt+0 to Alt+9 | Set the step |
+| [ and ] | Octave down and up |
+| F1, F2 to F5 | Manual, and the four pages in the order of the tabs |
+| Ctrl+Z, C, X, V, S, O, N | As in every other program |
+
+Every key can be changed under **Help, Change shortcuts**. There you can also switch to a **Classic tracker** set, with keys like those of Impulse Tracker and Schism Tracker. The tooltips and the manual always show the keys you have set.
+
+## What it can do
+
+- Up to 64 channels, patterns of up to 256 rows, undo for everything
+- The Impulse Tracker effects, envelopes, filters, new note actions and volume column
+- A library of ready-made sounds, and an editor for your own recordings
+- Opens .it, .xm, .s3m and .mod. Saves .lavender and .it
+- Exports WAV files, as one file or one per channel
+- Dark and light colours, and safety copies in case of a crash
+
+It does not support plug-ins (VST), MIDI, or saving as .xm, .s3m or .mod. In old MOD, XM and S3M songs, a few unusual effects sound slightly different from the original programs.
+
+## For developers
+
+| Folder | Contents |
+|---|---|
+| `src/core` | The song, the effect catalogue, sample tools, built-in sounds |
+| `src/engine` | The player (turns a song into sound) and the audio output |
+| `src/io` | Reading and writing files |
+| `src/app` | The window |
+| `resources/manual` | The manual, one Markdown file per page |
+| `tests` | Tests of the engine and the window |
+
+A few ideas explain most of the code:
+
+- **A song is a value.** Every edit makes a new version that shares all unchanged parts with the old one. Undo keeps the old versions, and the audio thread can play one while you edit the next.
+- **Everything is described once.** Effects are listed in `src/core/effects.cpp`, commands and keys in `MainWindow::defineCommands`. Menus, tooltips, the Helper, the search and the manual are made from these lists, so they cannot disagree.
+- **The engine knows nothing about windows.** `Player` turns a song into samples and is used in the same way for listening, exporting and testing.
+
+Run the tests with:
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+They also check the explanations: a control without help text, a manual page that mentions an unknown command, or two commands on the same key make them fail.

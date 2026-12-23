@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Lavender Tracker
+GenericName=Music Tracker
+Comment=Make music by filling in a grid, one note at a time
+Exec=lavendertracker %f
+Icon=lavendertracker
+Terminal=false
+Categories=AudioVideo;Audio;Sequencer;
+Keywords=music;tracker;module;sampler;chiptune;
+MimeType=application/x-lavender-song;audio/x-it;audio/x-xm;audio/x-s3m;audio/x-mod;

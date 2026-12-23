@@ -1,0 +1,24 @@
+<RCC>
+  <qresource prefix="/">
+    <file>manual/start.md</file>
+    <file>manual/first-song.md</file>
+    <file>manual/window.md</file>
+    <file>manual/patterns.md</file>
+    <file>manual/order.md</file>
+    <file>manual/instruments.md</file>
+    <file>manual/sound-page.md</file>
+    <file>manual/instrument-page.md</file>
+    <file>manual/mixer.md</file>
+    <file>manual/timing.md</file>
+    <file>manual/effects.md</file>
+    <file>manual/effect-list.md</file>
+    <file>manual/volume-column.md</file>
+    <file>manual/music.md</file>
+    <file>manual/recipes.md</file>
+    <file>manual/files.md</file>
+    <file>manual/shortcuts.md</file>
+    <file>manual/other-trackers.md</file>
+    <file>manual/trouble.md</file>
+    <file>manual/glossary.md</file>
+  </qresource>
+</RCC>
