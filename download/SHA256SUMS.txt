@@ -1,5 +1,5 @@
-b73a0e9570bbeb46bc3a253631a3ef8defbfa921317e3717f64567950891e12e  LavenderTracker-1.0.1-linux-x86_64.AppImage
-585e45544a7aef42c759694f5bd9167f538ab7b1a086f42559afdc9f17276346  LavenderTracker-1.0.1-windows-x64-setup.exe
-4efa7df2578af511d3349e26782194a6a92f662c1ff6b95b05595689a6be0c58  LavenderTracker-1.0.1-windows-x64.zip
-c2279097ac3273867b44e5bdc316adc939017050fd89a2548e311037524db35a  lavendertracker-1.0.1-source.tar.gz
-199d2aec15c39918abe0becdb3fd0d1b7df45cf116adec4c3fee876523739463  lavendertracker_1.0.1_amd64.deb
+6af77428edbdd0056f9ddc125f2da00ef73a55711c1b2599c56038ef50693662  LavenderTracker-1.0.2-linux-x86_64.AppImage
+dbdad8d599415332c18315eb4a06ee91378fc3835a72b0a8336726bc4d9929d2  LavenderTracker-1.0.2-windows-x64-setup.exe
+1fa80cce2ebb6f4d82c216d751a78ad167403d52dc6da15561f0d75f0d56e0de  LavenderTracker-1.0.2-windows-x64.zip
+9daa5a1126db62aee0e67ad71f8459b8577afae582afda704e762ace60b6dc28  lavendertracker-1.0.2-source.tar.gz
+ed22e5c438ae1cea7db8954f6e759b705d14e8ed40d58d7235337ee0fba3b7d4  lavendertracker_1.0.2_amd64.deb

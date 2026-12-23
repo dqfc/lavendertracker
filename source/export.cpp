@@ -172,7 +172,7 @@ int main(int argc, char **argv)
     root["theme"] = QJsonObject{{"light", themeColors(false, patterns)}, {"dark", themeColors(true, patterns)}};
     QJsonArray others;                         // songs in the program that are not ours
     for (const DemoSong &d : demoSongs())
-        if (d.rights != DemoSong::Ours) others.append(QJsonObject{{"title", d.title}, {"composer", d.composer}, {"free", d.rights == DemoSong::PublicDomain}});
+        if (d.rights != DemoSong::Ours) others.append(QJsonObject{{"title", d.title}, {"composer", d.rights == DemoSong::NobodyKnows ? "an unknown musician" : d.composer}, {"free", d.rights == DemoSong::PublicDomain}});
     root["others"] = others;
     QJsonArray sounds;
     for (const StarterSound &s : starterSounds())
