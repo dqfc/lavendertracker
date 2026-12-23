@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The volume column - Lavender Tracker</title>
+<meta name="description" content="The green column usually holds a volume from 00 (silent) to 64 (full). Just type the number.">
+<link rel="canonical" href="https://dqfc.github.io/lavendertracker/manual/volume-column.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The volume column - Lavender Tracker">
+<meta property="og:description" content="The green column usually holds a volume from 00 (silent) to 64 (full). Just type the number.">
+<meta property="og:url" content="https://dqfc.github.io/lavendertracker/manual/volume-column.html">
+<meta property="og:image" content="https://dqfc.github.io/lavendertracker/assets/card.png">
+<meta property="og:image:alt" content="Lavender Tracker, with a song in its pattern grid">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#252033">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/widgets.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<script type="module" src="../assets/site.js"></script>
+</head>
+<body class="manual">
+<a class="skip" href="#content">Skip to the content</a>
+<div class="top"><nav class="menubar wrap" aria-label="Website">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="26" height="26">Lavender Tracker</a>
+<span class="pages"><a href="../manual/" aria-current=page>Manual</a><a href="../format.html">File format</a><a href="../contribute.html">Get involved</a><a href="https://github.com/dqfc/lavendertracker">GitHub</a></span>
+<span class="gap"></span>
+<button class="tool theme" type="button" aria-label="Change the colours" title="Dark or light colours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path fill="currentColor" stroke="none" d="M12 3.500a8.500 8.500 0 0 1 0 17z"/></svg></button>
+<a class="button default" href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a>
+</nav></div>
+<main id="content">
+<div class="wrap reader"><div class="side"><input type="search" id="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off"><nav class="contents" aria-label="Pages of the manual" aria-live="polite"><ul class="list"><li><a href="start.html">1. What is a tracker?</a></li><li><a href="first-song.html">2. Your first beat, step by step</a></li><li><a href="window.html">3. A tour of the window</a></li><li><a href="patterns.html">4. Patterns: writing notes</a></li><li><a href="order.html">5. The song order</a></li><li><a href="instruments.html">6. Instruments: adding sounds</a></li><li><a href="sound-page.html">7. The Sound page</a></li><li><a href="instrument-page.html">8. The Instrument page</a></li><li><a href="mixer.html">9. The Mixer page</a></li><li><a href="timing.html">10. Tempo, speed and beats</a></li><li><a href="effects.html">11. Effects: how they work</a></li><li><a href="effect-list.html">12. Effects: the complete list</a></li><li><a href="volume-column.html" aria-current=page>13. The volume column</a></li><li><a href="music.html">14. A little music theory</a></li><li><a href="recipes.html">15. Recipes: how do I...?</a></li><li><a href="files.html">16. Saving, opening and sharing</a></li><li><a href="shortcuts.html">17. Keyboard shortcuts</a></li><li><a href="other-trackers.html">18. Coming from another tracker</a></li><li><a href="trouble.html">19. When something is wrong</a></li><li><a href="glossary.html">20. Glossary</a></li></ul></nav></div><article class="paper"><h1 id="the-volume-column">The volume column</h1>
+<p>The <span class="vol">green column</span> usually holds a volume from <b>00</b> (silent) to <b>64</b> (full). Just type the number.</p>
+<ul><li>An empty volume column means &quot;normal volume&quot; for a new note.</li><li>A volume without a note changes the volume of the note that is already playing.</li></ul>
+<h2 id="it-can-do-more">It can do more<a class="anchor" href="#it-can-do-more" aria-label="Link to this part">#</a></h2>
+<p>If you type a letter first, the number means something else. This is useful when the effect column is already taken.</p>
+<div class="table"><table><thead><tr><th>Type</th><th>Name</th><th>What it does</th></tr></thead><tbody><tr><td><span class="vol">v48</span></td><td>Volume</td><td>How loud the note is, from 00 (silent) to 64 (full).</td></tr><tr><td><span class="vol">p32</span></td><td>Panning</td><td>Where the sound sits: 00 left, 32 middle, 64 right.</td></tr><tr><td><span class="vol">a03</span></td><td>Nudge volume up</td><td>One small step louder, once.</td></tr><tr><td><span class="vol">b03</span></td><td>Nudge volume down</td><td>One small step quieter, once.</td></tr><tr><td><span class="vol">c03</span></td><td>Slide volume up</td><td>Steadily louder during the row, like effect Dx0.</td></tr><tr><td><span class="vol">d03</span></td><td>Slide volume down</td><td>Steadily quieter during the row, like effect D0x.</td></tr><tr><td><span class="vol">e03</span></td><td>Bend pitch down</td><td>Slides the pitch down, like effect E but four times as strong.</td></tr><tr><td><span class="vol">f03</span></td><td>Bend pitch up</td><td>Slides the pitch up, like effect F but four times as strong.</td></tr><tr><td><span class="vol">g03</span></td><td>Glide to note</td><td>Glides to the new note, like effect G. 1 is slow, 9 instant.</td></tr><tr><td><span class="vol">h03</span></td><td>Vibrato depth</td><td>Pitch wobble. Set its speed first with effect H.</td></tr></tbody></table></div>
+<p>For example, <span class="vol">g05</span> next to a note makes it glide there, and the effect column stays free for something else.</p>
+<h2 id="quick-ways-to-set-volumes">Quick ways to set volumes<a class="anchor" href="#quick-ways-to-set-volumes" aria-label="Link to this part">#</a></h2>
+<ul><li>Select several rows, set the first and the last, and press <kbd>Ctrl+I</kbd> to fill in a smooth change.</li><li><kbd>Alt+Up</kbd> and <kbd>Alt+Down</kbd> make small corrections.</li><li><b>Notes, Make louder or quieter</b> changes a whole selection by a percentage.</li><li><kbd>Ctrl+R</kbd> adds small random differences.</li></ul><nav class="pager" aria-label="Previous and next page"><a class="button" href="effect-list.html" rel="prev">Back: Effects: the complete list</a><a class="button next" href="music.html" rel="next">Next: A little music theory</a></nav></article></div>
+</main>
+<footer class="bottom"><div class="wrap">
+<div class="about"><h2>Lavender Tracker</h2><p>A free music tracker that explains itself. Open source under the MIT licence.</p><p>No cookies, no tracking.</p></div>
+<div><h2>Program</h2><ul><li><a href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a></li><li><a href="https://github.com/dqfc/lavendertracker/releases">All versions</a></li><li><a href="https://github.com/dqfc/lavendertracker">Source code</a></li></ul></div>
+<div><h2>Learn</h2><ul><li><a href="../manual/">Manual</a></li><li><a href="../manual/first-song.html">Your first beat</a></li><li><a href="../manual/shortcuts.html">Keyboard shortcuts</a></li><li><a href="../format.html">File format</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="../contribute.html">Get involved</a></li><li><a href="https://github.com/dqfc/lavendertracker/issues">Report a problem</a></li><li><a href="../licence.html">Licence and credits</a></li></ul></div>
+</div></footer>
+</body>
+</html>

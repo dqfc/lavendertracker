@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipes: how do I...? - Lavender Tracker</title>
+<meta name="description" content="Put the cursor in the channel, or select some rows, and choose Notes, Add an echo. It copies the notes into the channel to the right, a few rows later and quieter. Make sure that channel is empty.">
+<link rel="canonical" href="https://dqfc.github.io/lavendertracker/manual/recipes.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Recipes: how do I...? - Lavender Tracker">
+<meta property="og:description" content="Put the cursor in the channel, or select some rows, and choose Notes, Add an echo. It copies the notes into the channel to the right, a few rows later and quieter. Make sure that channel is empty.">
+<meta property="og:url" content="https://dqfc.github.io/lavendertracker/manual/recipes.html">
+<meta property="og:image" content="https://dqfc.github.io/lavendertracker/assets/card.png">
+<meta property="og:image:alt" content="Lavender Tracker, with a song in its pattern grid">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#252033">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/widgets.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<script type="module" src="../assets/site.js"></script>
+</head>
+<body class="manual">
+<a class="skip" href="#content">Skip to the content</a>
+<div class="top"><nav class="menubar wrap" aria-label="Website">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="26" height="26">Lavender Tracker</a>
+<span class="pages"><a href="../manual/" aria-current=page>Manual</a><a href="../format.html">File format</a><a href="../contribute.html">Get involved</a><a href="https://github.com/dqfc/lavendertracker">GitHub</a></span>
+<span class="gap"></span>
+<button class="tool theme" type="button" aria-label="Change the colours" title="Dark or light colours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path fill="currentColor" stroke="none" d="M12 3.500a8.500 8.500 0 0 1 0 17z"/></svg></button>
+<a class="button default" href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a>
+</nav></div>
+<main id="content">
+<div class="wrap reader"><div class="side"><input type="search" id="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off"><nav class="contents" aria-label="Pages of the manual" aria-live="polite"><ul class="list"><li><a href="start.html">1. What is a tracker?</a></li><li><a href="first-song.html">2. Your first beat, step by step</a></li><li><a href="window.html">3. A tour of the window</a></li><li><a href="patterns.html">4. Patterns: writing notes</a></li><li><a href="order.html">5. The song order</a></li><li><a href="instruments.html">6. Instruments: adding sounds</a></li><li><a href="sound-page.html">7. The Sound page</a></li><li><a href="instrument-page.html">8. The Instrument page</a></li><li><a href="mixer.html">9. The Mixer page</a></li><li><a href="timing.html">10. Tempo, speed and beats</a></li><li><a href="effects.html">11. Effects: how they work</a></li><li><a href="effect-list.html">12. Effects: the complete list</a></li><li><a href="volume-column.html">13. The volume column</a></li><li><a href="music.html">14. A little music theory</a></li><li><a href="recipes.html" aria-current=page>15. Recipes: how do I...?</a></li><li><a href="files.html">16. Saving, opening and sharing</a></li><li><a href="shortcuts.html">17. Keyboard shortcuts</a></li><li><a href="other-trackers.html">18. Coming from another tracker</a></li><li><a href="trouble.html">19. When something is wrong</a></li><li><a href="glossary.html">20. Glossary</a></li></ul></nav></div><article class="paper"><h1 id="recipes-how-do-i">Recipes: how do I...?</h1>
+<h2 id="add-an-echo">...add an echo?<a class="anchor" href="#add-an-echo" aria-label="Link to this part">#</a></h2>
+<p>Put the cursor in the channel, or select some rows, and choose <b>Notes, Add an echo</b>. It copies the notes into the channel to the right, a few rows later and quieter. Make sure that channel is empty.</p>
+<p>By hand: copy the channel, paste it three rows lower in the next one, and give the notes a volume of about <span class="vol">v20</span>.</p>
+<h2 id="play-a-chord">...play a chord?<a class="anchor" href="#play-a-chord" aria-label="Link to this part">#</a></h2>
+<p><kbd>Ctrl+K</kbd> writes the notes for you. The real chord uses several channels, the fake one uses the arpeggio effect:</p>
+<pre> 0    <span class="note">A-4</span> <span class="ins">01</span> ... <span class="fx">J37</span>     A minor: the note, 3 and 7 semitones higher
+ 1    ... .. ... <span class="fx">J00</span>
+</pre>
+<h2 id="fade-the-song-out">...fade the song out?<a class="anchor" href="#fade-the-song-out" aria-label="Link to this part">#</a></h2>
+<p>Put <span class="fx">W01</span> in an unused channel on the first row of the last pattern, and <span class="fx">W00</span> on all rows below. The whole song gets quieter and quieter.</p>
+<h2 id="make-a-note-fade-in">...make a note fade in?<a class="anchor" href="#make-a-note-fade-in" aria-label="Link to this part">#</a></h2>
+<pre> 0    <span class="note">C-5</span> <span class="ins">09</span> <span class="vol">v00</span> <span class="fx">D20</span>
+ 1    ... .. ... <span class="fx">D00</span>
+ 2    ... .. ... <span class="fx">D00</span>
+</pre>
+<h2 id="make-a-drum-roll">...make a drum roll?<a class="anchor" href="#make-a-drum-roll" aria-label="Link to this part">#</a></h2>
+<p><span class="fx">Q03</span> plays the note again every 3 ticks, which is twice per row. Add a first digit to change the volume while it rolls.</p>
+<pre>12    <span class="note">C-5</span> <span class="ins">02</span> <span class="vol">v30</span> <span class="fx">Q93</span>     9: louder each time
+13    ... .. ... <span class="fx">Q00</span>
+</pre>
+<h2 id="glide-from-one-note-to-the-next">...glide from one note to the next?<a class="anchor" href="#glide-from-one-note-to-the-next" aria-label="Link to this part">#</a></h2>
+<p>Give the second note the effect <span class="fx">G</span>. It does not start again. Instead, the first note slides up or down to it.</p>
+<pre> 0    <span class="note">C-4</span> <span class="ins">05</span> ... ...
+ 4    <span class="note">G-4</span> <span class="ins">05</span> ... <span class="fx">G20</span>
+ 5    ... .. ... <span class="fx">G00</span>
+</pre>
+<h2 id="make-drums-sound-less-like-a-machine">...make drums sound less like a machine?<a class="anchor" href="#make-drums-sound-less-like-a-machine" aria-label="Link to this part">#</a></h2>
+<ul><li>Give hi-hats different volumes. Select them and press <kbd>Ctrl+R</kbd>.</li><li>Set <b>Vary volume</b> on the Instrument page to 10%.</li><li>Add very quiet snare hits (<span class="vol">v12</span>) between the loud ones. Drummers call them ghost notes.</li><li>Use the effect <span class="fx">SD1</span> on a few notes to play them slightly late.</li></ul>
+<h2 id="get-a-swing-feel">...get a swing feel?<a class="anchor" href="#get-a-swing-feel" aria-label="Link to this part">#</a></h2>
+<p>Make rows alternately longer and shorter. In an unused channel, put <span class="fx">A07</span> on every even row and <span class="fx">A05</span> on every odd row. The tempo stays the same, but the beat starts to bounce. Set <span class="fx">A06</span> to go back to normal.</p>
+<h2 id="make-the-bass-and-kick-work-together">...make the bass and kick work together?<a class="anchor" href="#make-the-bass-and-kick-work-together" aria-label="Link to this part">#</a></h2>
+<p>Both are low and can blur into each other. Let the bass start one or two rows after the kick, or give the bass a low volume on the rows with a kick.</p>
+<h2 id="play-only-part-of-a-recording">...play only part of a recording?<a class="anchor" href="#play-only-part-of-a-recording" aria-label="Link to this part">#</a></h2>
+<p>Effect <span class="fx">O</span> starts further into the sound. <span class="fx">O20</span> skips the first 8192 steps of the recording, which is about a fifth of a second. With a drum loop, different values play different hits, so you can put them together in a new order.</p>
+<h2 id="use-a-drum-loop-at-my-tempo">...use a drum loop at my tempo?<a class="anchor" href="#use-a-drum-loop-at-my-tempo" aria-label="Link to this part">#</a></h2>
+<p>A recording that is 16 rows long must last exactly 16 rows. Change <b>Speed at C-5</b> on the Sound page until its end meets row 16. Or cut it into single drums with the Sound page, which is more work but gives you more freedom.</p>
+<h2 id="make-a-sound-move-between-left-and-right">...make a sound move between left and right?<a class="anchor" href="#make-a-sound-move-between-left-and-right" aria-label="Link to this part">#</a></h2>
+<p>Use <span class="fx">Y44</span> for a steady swing, or draw a <b>Left/right shape</b> on the Instrument page.</p>
+<h2 id="let-the-song-repeat-for-ever-but-skip-the-intro">...let the song repeat for ever, but skip the intro?<a class="anchor" href="#let-the-song-repeat-for-ever-but-skip-the-intro" aria-label="Link to this part">#</a></h2>
+<p>Put the effect <span class="fx">B</span> with the number of the block to jump to on the last row of the last pattern. <span class="fx">B01</span> jumps to the second block, because counting starts at 00.</p>
+<h2 id="build-up-to-a-chorus">...build up to a chorus?<a class="anchor" href="#build-up-to-a-chorus" aria-label="Link to this part">#</a></h2>
+<ul><li>Take the kick away for the last bar before it.</li><li>Add a snare that plays more and more often: every 4 rows, then every 2, then every row.</li><li>Add <b>Riser</b> from the sound library three seconds before the chorus.</li><li>Put a <b>Crash cymbal</b> on the first row of the chorus.</li></ul>
+<h2 id="sound-like-an-old-game-console">...sound like an old game console?<a class="anchor" href="#sound-like-an-old-game-console" aria-label="Link to this part">#</a></h2>
+<p>Use only sounds from the <i>Chiptune</i> group. Three channels for notes and one for noise. No chords, but fast arpeggios with <span class="fx">J</span>.</p><nav class="pager" aria-label="Previous and next page"><a class="button" href="music.html" rel="prev">Back: A little music theory</a><a class="button next" href="files.html" rel="next">Next: Saving, opening and sharing</a></nav></article></div>
+</main>
+<footer class="bottom"><div class="wrap">
+<div class="about"><h2>Lavender Tracker</h2><p>A free music tracker that explains itself. Open source under the MIT licence.</p><p>No cookies, no tracking.</p></div>
+<div><h2>Program</h2><ul><li><a href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a></li><li><a href="https://github.com/dqfc/lavendertracker/releases">All versions</a></li><li><a href="https://github.com/dqfc/lavendertracker">Source code</a></li></ul></div>
+<div><h2>Learn</h2><ul><li><a href="../manual/">Manual</a></li><li><a href="../manual/first-song.html">Your first beat</a></li><li><a href="../manual/shortcuts.html">Keyboard shortcuts</a></li><li><a href="../format.html">File format</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="../contribute.html">Get involved</a></li><li><a href="https://github.com/dqfc/lavendertracker/issues">Report a problem</a></li><li><a href="../licence.html">Licence and credits</a></li></ul></div>
+</div></footer>
+</body>
+</html>

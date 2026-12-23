@@ -1,0 +1,56 @@
+<h1>Get involved</h1>
+<p>Lavender Tracker is made for beginners, so the most useful thing you can tell us is where you got stuck.</p>
+
+<h2 id="report">Report a problem</h2>
+<p>Open an <a href="{{repo}}/issues">issue on GitHub</a>. You need a free GitHub account for that. These details help:</p>
+<ul>
+  <li>what you did, what you expected, and what happened instead</li>
+  <li>your system, and the version shown under <b>Help, About</b></li>
+  <li>the song, if the problem only happens with one song. Remember that issues are public.</li>
+</ul>
+<p>Unclear explanations count as problems too. If you had to read something twice, please say so.</p>
+
+<h2 id="manual">Improve the manual</h2>
+<p>Every page of the <a href="manual/">manual</a> is a text file in <a href="{{repo}}/tree/main/resources/manual">resources/manual</a>. You can edit it on GitHub without installing anything. Tables of effects, sounds and shortcuts are made from the program, so they are not in those files.</p>
+
+<h2 id="build">Build it yourself</h2>
+<p>You need a C++17 compiler, CMake 3.16 or newer, Qt (5.15 or 6) and SDL2.</p>
+<h3 id="build-linux">Linux</h3>
+<p>On Ubuntu or Debian:</p>
+<pre><code>sudo apt install git build-essential cmake qtbase5-dev libsdl2-dev
+git clone {{repo}}
+cd lavendertracker
+cmake -B build
+cmake --build build -j4
+./build/lavendertracker</code></pre>
+<h3 id="build-windows">Windows</h3>
+<p>You need Visual Studio 2022 with the C++ tools, and Qt 6 for MSVC. SDL2 is downloaded for you. Change the path to where your Qt is:</p>
+<pre><code>cmake -B build -A x64 -DLAVENDER_FETCH_SDL=ON -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/msvc2022_64
+cmake --build build --config Release</code></pre>
+<p>To start it outside of Qt Creator, run Qt's <code>windeployqt</code> on <code>build/Release/lavendertracker.exe</code> once.</p>
+
+<h2 id="code">Find your way in the code</h2>
+<div class="table"><table>
+<thead><tr><th>Folder</th><th>Contents</th></tr></thead><tbody>
+<tr><td><code>src/core</code></td><td>The song, the list of effects, sample tools, built-in sounds</td></tr>
+<tr><td><code>src/engine</code></td><td>The player, which turns a song into sound, and the audio output</td></tr>
+<tr><td><code>src/io</code></td><td>Reading and writing files, such as <a href="format.html">.lavender</a></td></tr>
+<tr><td><code>src/app</code></td><td>The window</td></tr>
+<tr><td><code>resources/manual</code></td><td>The manual, one Markdown file per page</td></tr>
+<tr><td><code>tests</code></td><td>Tests of the engine and the window</td></tr>
+</tbody></table></div>
+<p>Three ideas explain most of it:</p>
+<ul>
+  <li><b>A song is a value.</b> Every edit makes a new version that shares all unchanged parts with the old one. Undo keeps the old versions, and the player can play one while you edit the next.</li>
+  <li><b>Everything is described once.</b> Menus, tooltips, the Helper, the search and the manual are made from the same lists of effects and commands, so they cannot disagree.</li>
+  <li><b>The engine knows nothing about windows.</b> Listening, exporting and testing all use the same player.</li>
+</ul>
+
+<h2 id="change">Send a change</h2>
+<ol>
+  <li>For anything bigger than a small fix, open an issue first, so that nobody works in vain.</li>
+  <li>Run the tests: <code>ctest --test-dir build --output-on-failure</code></li>
+  <li>Open a pull request. GitHub builds and tests it on Linux and Windows.</li>
+</ol>
+<p>The tests also check the explanations. A button without help text, or two commands on the same key, make them fail. That is on purpose.</p>
+<p>What you contribute is published under the same <a href="licence.html">MIT licence</a> as the rest.</p>

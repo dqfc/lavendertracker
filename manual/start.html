@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is a tracker? - Lavender Tracker</title>
+<meta name="description" content="A tracker is a program for making music by filling in a grid. You do not need to read sheet music, own a keyboard or play an instrument. You type notes into rows, press play, and hear the result at once.">
+<link rel="canonical" href="https://dqfc.github.io/lavendertracker/manual/start.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What is a tracker? - Lavender Tracker">
+<meta property="og:description" content="A tracker is a program for making music by filling in a grid. You do not need to read sheet music, own a keyboard or play an instrument. You type notes into rows, press play, and hear the result at once.">
+<meta property="og:url" content="https://dqfc.github.io/lavendertracker/manual/start.html">
+<meta property="og:image" content="https://dqfc.github.io/lavendertracker/assets/card.png">
+<meta property="og:image:alt" content="Lavender Tracker, with a song in its pattern grid">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#252033">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/widgets.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<script type="module" src="../assets/site.js"></script>
+</head>
+<body class="manual">
+<a class="skip" href="#content">Skip to the content</a>
+<div class="top"><nav class="menubar wrap" aria-label="Website">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="26" height="26">Lavender Tracker</a>
+<span class="pages"><a href="../manual/" aria-current=page>Manual</a><a href="../format.html">File format</a><a href="../contribute.html">Get involved</a><a href="https://github.com/dqfc/lavendertracker">GitHub</a></span>
+<span class="gap"></span>
+<button class="tool theme" type="button" aria-label="Change the colours" title="Dark or light colours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path fill="currentColor" stroke="none" d="M12 3.500a8.500 8.500 0 0 1 0 17z"/></svg></button>
+<a class="button default" href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a>
+</nav></div>
+<main id="content">
+<div class="wrap reader"><div class="side"><input type="search" id="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off"><nav class="contents" aria-label="Pages of the manual" aria-live="polite"><ul class="list"><li><a href="start.html" aria-current=page>1. What is a tracker?</a></li><li><a href="first-song.html">2. Your first beat, step by step</a></li><li><a href="window.html">3. A tour of the window</a></li><li><a href="patterns.html">4. Patterns: writing notes</a></li><li><a href="order.html">5. The song order</a></li><li><a href="instruments.html">6. Instruments: adding sounds</a></li><li><a href="sound-page.html">7. The Sound page</a></li><li><a href="instrument-page.html">8. The Instrument page</a></li><li><a href="mixer.html">9. The Mixer page</a></li><li><a href="timing.html">10. Tempo, speed and beats</a></li><li><a href="effects.html">11. Effects: how they work</a></li><li><a href="effect-list.html">12. Effects: the complete list</a></li><li><a href="volume-column.html">13. The volume column</a></li><li><a href="music.html">14. A little music theory</a></li><li><a href="recipes.html">15. Recipes: how do I...?</a></li><li><a href="files.html">16. Saving, opening and sharing</a></li><li><a href="shortcuts.html">17. Keyboard shortcuts</a></li><li><a href="other-trackers.html">18. Coming from another tracker</a></li><li><a href="trouble.html">19. When something is wrong</a></li><li><a href="glossary.html">20. Glossary</a></li></ul></nav></div><article class="paper"><h1 id="what-is-a-tracker">What is a tracker?</h1>
+<p>A tracker is a program for making music by filling in a grid. You do not need to read sheet music, own a keyboard or play an instrument. You type notes into rows, press play, and hear the result at once.</p>
+<p>Trackers were invented on home computers in the 1980s, and a lot of video game music was written with them. They are still loved because they are quick, precise, and show you everything that happens in a song.</p>
+<p class="tip">New here? The fastest way to learn is the <b>guided tour</b>: choose <b>Help, Guided tour</b>. It builds a beat with you in about five minutes. This manual is for looking things up afterwards.</p>
+<h2 id="the-big-idea">The big idea<a class="anchor" href="#the-big-idea" aria-label="Link to this part">#</a></h2>
+<p>This is a small piece of a <b>pattern</b>:</p>
+<pre>Row   Channel 1        Channel 2        Channel 3
+ 0    <span class="note">C-5</span> <span class="ins">01</span> ... ...   ... .. ... ...   <span class="note">C-5</span> <span class="ins">03</span> <span class="vol">v40</span> ...
+ 1    ... .. ... ...   ... .. ... ...   ... .. ... ...
+ 2    ... .. ... ...   ... .. ... ...   <span class="note">C-5</span> <span class="ins">03</span> <span class="vol">v20</span> ...
+ 3    ... .. ... ...   ... .. ... ...   ... .. ... ...
+ 4    <span class="note">C-5</span> <span class="ins">01</span> ... ...   <span class="note">C-5</span> <span class="ins">02</span> ... ...   <span class="note">C-5</span> <span class="ins">03</span> <span class="vol">v40</span> ...
+</pre>
+<ul><li><b>Time runs downwards.</b> When you press play, a line moves from row to row. Everything on that row is played.</li><li><b>Channels are side by side.</b> Each channel plays one note at a time. A new note in a channel replaces the old one.</li><li><b>Dots mean &quot;nothing new here&quot;.</b> A note that is already sounding simply carries on.</li></ul>
+<p>Every cell has four parts, always in the same colours:</p>
+<div class="table"><table><thead><tr><th>Part</th><th>Example</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="note">Note</span></td><td><span class="note">C-5</span></td><td>Which key of the piano. C-5 is the C in the fifth octave.</td></tr><tr><td><span class="ins">Instrument</span></td><td><span class="ins">01</span></td><td>Which sound plays it: number 1 in the list on the left.</td></tr><tr><td><span class="vol">Volume</span></td><td><span class="vol">v40</span></td><td>How loud, from 00 to 64. Empty means the normal volume.</td></tr><tr><td><span class="fx">Effect</span></td><td><span class="fx">D04</span></td><td>Something extra: a slide, a wobble, an echo. Optional.</td></tr></tbody></table></div>
+<h2 id="from-notes-to-a-song">From notes to a song<a class="anchor" href="#from-notes-to-a-song" aria-label="Link to this part">#</a></h2>
+<ol><li><b>Instruments</b> are the sounds you use.</li><li><b>Patterns</b> are pages of notes made with those sounds. Usually a few seconds long.</li><li>The <b>song order</b> says which pattern is played when. A pattern can be used many times.</li></ol>
+<p>That is all. Everything else in this manual is detail.</p>
+<h2 id="where-to-go-from-here">Where to go from here<a class="anchor" href="#where-to-go-from-here" aria-label="Link to this part">#</a></h2>
+<ul><li><a href="first-song.html">Your first beat, step by step</a>, if you prefer reading to the guided tour</li><li><a href="window.html">A tour of the window</a>, to see what is where</li><li><a href="recipes.html">Recipes</a>, when you want to know how to do something particular</li><li><a href="other-trackers.html">Coming from another tracker</a>, if you know OpenMPT or Schism Tracker</li></ul><nav class="pager" aria-label="Previous and next page"><a class="button next" href="first-song.html" rel="next">Next: Your first beat, step by step</a></nav></article></div>
+</main>
+<footer class="bottom"><div class="wrap">
+<div class="about"><h2>Lavender Tracker</h2><p>A free music tracker that explains itself. Open source under the MIT licence.</p><p>No cookies, no tracking.</p></div>
+<div><h2>Program</h2><ul><li><a href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a></li><li><a href="https://github.com/dqfc/lavendertracker/releases">All versions</a></li><li><a href="https://github.com/dqfc/lavendertracker">Source code</a></li></ul></div>
+<div><h2>Learn</h2><ul><li><a href="../manual/">Manual</a></li><li><a href="../manual/first-song.html">Your first beat</a></li><li><a href="../manual/shortcuts.html">Keyboard shortcuts</a></li><li><a href="../format.html">File format</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="../contribute.html">Get involved</a></li><li><a href="https://github.com/dqfc/lavendertracker/issues">Report a problem</a></li><li><a href="../licence.html">Licence and credits</a></li></ul></div>
+</div></footer>
+</body>
+</html>

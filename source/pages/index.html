@@ -1,0 +1,123 @@
+<div class="wrap landing">
+<header class="hero">
+  <div>
+    <h1>Make music by filling in a grid</h1>
+    <p>Lavender Tracker is a free music tracker for Windows and Linux, made for people who have never used one. It follows Impulse Tracker, Schism Tracker and OpenMPT, and explains every part of itself while you work.</p>
+  </div>
+  <div class="actions">
+    <a class="button default big" href="{{releases}}">{{icon:download}}Download</a>
+    <a class="button big" href="manual/first-song.html">Make a first beat</a>
+    <small>Free and open source. No account.</small>
+  </div>
+</header>
+
+{{player}}
+
+<section id="explains">
+  <h2>Point at anything, and it tells you what it does</h2>
+  <div class="split">
+    <dl>
+      <dt>A guided tour</dt>
+      <dd>18 steps build a first beat with you in about five minutes. The tour notices by itself when you have done each one.</dd>
+      <dt>The Helper</dt>
+      <dd>It says in plain English what the cell under the cursor does. <span class="fx">D04</span> becomes "Slides the volume down by 4 on every tick: 20 per row, out of 64."</dd>
+      <dt>Effects by name</dt>
+      <dd>Press <kbd>Enter</kbd> to pick an effect from a list, set it with sliders and listen to it. There are no codes to learn.</dd>
+      <dt>A manual you can read</dt>
+      <dd><a href="manual/">20 pages</a>, from "What is a tracker?" to recipes and a glossary. They open with <kbd>F1</kbd>, and they are here too.</dd>
+      <dt>One search for everything</dt>
+      <dd><kbd>Ctrl+F</kbd> finds commands, effects, sounds and manual pages by what you want to do, such as "louder" or "echo".</dd>
+    </dl>
+    <div class="window">{{shot:effects|The effect list. "Slide volume down" is chosen, with an explanation, a slider for how fast, and a Listen button.}}</div>
+  </div>
+</section>
+
+<section id="pages">
+  <h2>Four pages, and you start with one</h2>
+  <p>You spend most of your time on the Pattern page. The others wait until you want to change how something sounds.</p>
+  <div class="window tabs">
+    <div role="tablist" aria-label="Pages of the program">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true">{{icon:pattern}}Pattern</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">{{icon:wave}}Sound</button>
+      <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">{{icon:envelope}}Instrument</button>
+      <button role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">{{icon:mixer}}Mixer</button>
+    </div>
+    <div class="tab-page open" role="tabpanel" id="p1" aria-labelledby="t1">
+      <p>Write notes with the computer keyboard as a piano. The strip above the grid puts your patterns in order. <a href="manual/patterns.html">Writing notes</a></p>
+      {{shot:pattern|The Pattern page while a song plays, with the instruments on the left and the Helper on the right.}}
+    </div>
+    <div class="tab-page" role="tabpanel" id="p2" aria-labelledby="t2">
+      <p>Look at a recording as a wave. Trim it, tune it, or loop it so that it lasts. You can also draw a wave yourself. <a href="manual/sound-page.html">The Sound page</a></p>
+      {{shot:sound|The Sound page, showing the wave of a pad sound with its loop marked.}}
+    </div>
+    <div class="tab-page" role="tabpanel" id="p3" aria-labelledby="t3">
+      <p>Draw how a note starts, holds and fades, and how bright it is. Ready-made shapes give you a start. <a href="manual/instrument-page.html">The Instrument page</a></p>
+      {{shot:instrument|The Instrument page, showing the volume shape of a plucked bass as a line with four points.}}
+    </div>
+    <div class="tab-page" role="tabpanel" id="p4" aria-labelledby="t4">
+      <p>Balance the channels, place them left and right, and set the tempo and title of the song. <a href="manual/mixer.html">The Mixer page</a></p>
+      {{shot:mixer|The Mixer page, with a volume slider, a level meter and a position slider for each channel.}}
+    </div>
+  </div>
+</section>
+
+<section id="sounds">
+  <h2>{{sound-count}} sounds to start with</h2>
+  <p>They range from chiptune waves to a real grand piano. All of them are free to use in any music, also in music you sell. You can add your own recordings too.</p>
+  <div class="sounds">{{sounds}}</div>
+</section>
+
+<section id="facts">
+  <h2>What it can and cannot do</h2>
+  <div class="pair">
+    <fieldset class="group"><legend>It can</legend><ul>
+      <li>Play up to 64 channels, with patterns of up to 256 rows</li>
+      <li>Open .it, .xm, .s3m and .mod songs</li>
+      <li>Save .it files for OpenMPT and Schism Tracker, and its own <a href="format.html">.lavender</a> files</li>
+      <li>Export WAV files, as one file or one per channel</li>
+      <li>Undo everything, and offer you a safety copy after a crash</li>
+      <li>Change every key, or switch to <a href="manual/other-trackers.html">classic tracker keys</a></li>
+    </ul></fieldset>
+    <fieldset class="group"><legend>It cannot</legend><ul>
+      <li>Use plug-ins (VST)</li>
+      <li>Work with MIDI keyboards or MIDI files</li>
+      <li>Save as .xm, .s3m or .mod</li>
+      <li>Play every old MOD, XM and S3M song exactly like the original: a few unusual effects sound slightly different</li>
+    </ul></fieldset>
+  </div>
+</section>
+
+<section id="download">
+  <h2>Download</h2>
+  <p>All files are on the releases page on GitHub. The program is the same in each of them.</p>
+  <ul class="downloads">
+    <li class="card"><b>Windows 10 and 11</b><span>The <code>.zip</code> file. Extract the whole folder, then start <code>lavendertracker.exe</code>.</span></li>
+    <li class="card"><b>Ubuntu, Debian, Linux Mint</b><span>The <code>.deb</code> file, for Ubuntu 22.04, Debian 12 or newer. Install it with <code>sudo apt install ./lavendertracker_*.deb</code>.</span></li>
+    <li class="card"><b>Any other Linux</b><span>The <code>.AppImage</code> file, for systems from 2022 or newer. Make it executable, then start it.</span></li>
+  </ul>
+  <div class="row">
+    <a class="button default big" href="{{releases}}">{{icon:download}}Go to the releases page</a>
+    <a class="button big" href="contribute.html#build">Build it yourself</a>
+  </div>
+</section>
+
+<section id="questions">
+  <h2>Questions</h2>
+  <details><summary>Is it really free?</summary><p>Yes. There is no paid version, no account and no advertising. It is open source under the <a href="licence.html">MIT licence</a>, so you may use, copy and change it, also commercially.</p></details>
+  <details><summary>May I sell music that I make with it?</summary><p>Yes. Your music is yours. The built-in sounds may be used in any music without asking or naming anyone.</p></details>
+  <details><summary>Do I need a piano keyboard, or to know music theory?</summary><p>Neither. Two rows of your computer keyboard work as the piano, and the program can mark the keys that sound good together. If you are curious, the manual has <a href="manual/music.html">a page of theory</a> that saves a lot of trial and error.</p></details>
+  <details><summary>Windows warns me about the program. Why?</summary><p>The program is not signed, because certificates for that cost money. Choose <b>More info</b>, then <b>Run anyway</b>. If you want to be sure that your download is the original, compare it with <code>SHA256SUMS.txt</code> on the releases page.</p></details>
+  <details><summary>Is there a version for macOS?</summary><p>No, and building it there has not been tried. The libraries it uses, Qt and SDL, do exist for macOS. If you get it to work, please <a href="contribute.html">tell us</a>.</p></details>
+  <details><summary>Can I load MP3, FLAC or OGG files as sounds?</summary><p>Yes, if the free program <a href="https://ffmpeg.org">ffmpeg</a> is installed. The <code>.deb</code> file brings it along. WAV files always work.</p></details>
+</section>
+
+<section id="open">
+  <h2>Open source, and glad of help</h2>
+  <p>You do not have to write code to help. Telling us where an explanation lost you is just as useful.</p>
+  <div class="row">
+    <a class="button" href="{{repo}}/issues">Report a problem</a>
+    <a class="button" href="contribute.html">Get involved</a>
+    <a class="button" href="{{repo}}">Source code on GitHub</a>
+  </div>
+</section>
+</div>

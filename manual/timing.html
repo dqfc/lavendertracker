@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo, speed and beats - Lavender Tracker</title>
+<meta name="description" content="Set the Tempo at the top to the number of beats per minute you want. Leave everything else alone.">
+<link rel="canonical" href="https://dqfc.github.io/lavendertracker/manual/timing.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tempo, speed and beats - Lavender Tracker">
+<meta property="og:description" content="Set the Tempo at the top to the number of beats per minute you want. Leave everything else alone.">
+<meta property="og:url" content="https://dqfc.github.io/lavendertracker/manual/timing.html">
+<meta property="og:image" content="https://dqfc.github.io/lavendertracker/assets/card.png">
+<meta property="og:image:alt" content="Lavender Tracker, with a song in its pattern grid">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#252033">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/widgets.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<script type="module" src="../assets/site.js"></script>
+</head>
+<body class="manual">
+<a class="skip" href="#content">Skip to the content</a>
+<div class="top"><nav class="menubar wrap" aria-label="Website">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="26" height="26">Lavender Tracker</a>
+<span class="pages"><a href="../manual/" aria-current=page>Manual</a><a href="../format.html">File format</a><a href="../contribute.html">Get involved</a><a href="https://github.com/dqfc/lavendertracker">GitHub</a></span>
+<span class="gap"></span>
+<button class="tool theme" type="button" aria-label="Change the colours" title="Dark or light colours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path fill="currentColor" stroke="none" d="M12 3.500a8.500 8.500 0 0 1 0 17z"/></svg></button>
+<a class="button default" href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a>
+</nav></div>
+<main id="content">
+<div class="wrap reader"><div class="side"><input type="search" id="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off"><nav class="contents" aria-label="Pages of the manual" aria-live="polite"><ul class="list"><li><a href="start.html">1. What is a tracker?</a></li><li><a href="first-song.html">2. Your first beat, step by step</a></li><li><a href="window.html">3. A tour of the window</a></li><li><a href="patterns.html">4. Patterns: writing notes</a></li><li><a href="order.html">5. The song order</a></li><li><a href="instruments.html">6. Instruments: adding sounds</a></li><li><a href="sound-page.html">7. The Sound page</a></li><li><a href="instrument-page.html">8. The Instrument page</a></li><li><a href="mixer.html">9. The Mixer page</a></li><li><a href="timing.html" aria-current=page>10. Tempo, speed and beats</a></li><li><a href="effects.html">11. Effects: how they work</a></li><li><a href="effect-list.html">12. Effects: the complete list</a></li><li><a href="volume-column.html">13. The volume column</a></li><li><a href="music.html">14. A little music theory</a></li><li><a href="recipes.html">15. Recipes: how do I...?</a></li><li><a href="files.html">16. Saving, opening and sharing</a></li><li><a href="shortcuts.html">17. Keyboard shortcuts</a></li><li><a href="other-trackers.html">18. Coming from another tracker</a></li><li><a href="trouble.html">19. When something is wrong</a></li><li><a href="glossary.html">20. Glossary</a></li></ul></nav></div><article class="paper"><h1 id="tempo-speed-and-beats">Tempo, speed and beats</h1>
+<h2 id="the-short-version">The short version<a class="anchor" href="#the-short-version" aria-label="Link to this part">#</a></h2>
+<p>Set the <b>Tempo</b> at the top to the number of beats per minute you want. Leave everything else alone.</p>
+<div class="table"><table><thead><tr><th>Style</th><th>Typical tempo</th></tr></thead><tbody><tr><td>Ballad, ambient</td><td>60 to 90</td></tr><tr><td>Hip-hop</td><td>80 to 100</td></tr><tr><td>Pop, rock</td><td>100 to 130</td></tr><tr><td>House, techno</td><td>120 to 135</td></tr><tr><td>Drum and bass</td><td>165 to 180</td></tr></tbody></table></div>
+<h2 id="rows-beats-and-bars">Rows, beats and bars<a class="anchor" href="#rows-beats-and-bars" aria-label="Link to this part">#</a></h2>
+<p>Normally <b>four rows make a beat</b> and <b>four beats make a bar</b>, so a bar has 16 rows. The shading of the rows shows this: a light shade for each beat, a stronger one for each bar.</p>
+<p>For a waltz, with three beats to the bar, set <b>Rows per bar</b> to 12 on the Mixer page, and make patterns 48 rows long.</p>
+<p><b>Rows per beat</b> and <b>Rows per bar</b> only change the shading and the numbers shown. They do not change what you hear.</p>
+<h2 id="ticks-what-happens-inside-a-row">Ticks: what happens inside a row<a class="anchor" href="#ticks-what-happens-inside-a-row" aria-label="Link to this part">#</a></h2>
+<p>Each row is divided into a number of short <b>ticks</b>, normally 6. You never see them, but effects work in ticks: a slide moves a bit on every tick, and a drum roll repeats a note every few ticks.</p>
+<p><b>Ticks per row</b> (trackers call it the <i>speed</i>) decides two things:</p>
+<ul><li>how long a row lasts. Fewer ticks make shorter rows, so the song plays faster;</li><li>how smooth effects are. More ticks give a slide more small steps.</li></ul>
+<p>With 6 ticks per row and 4 rows per beat, the tempo is exactly the beats per minute. With 3 ticks per row, everything runs twice as fast.</p>
+<p class="tip">Need faster notes than the grid allows? Set the ticks per row to 3 and use twice as many rows. The music sounds the same, but you have two rows where you had one.</p>
+<h2 id="changing-speed-during-the-song">Changing speed during the song<a class="anchor" href="#changing-speed-during-the-song" aria-label="Link to this part">#</a></h2>
+<p>The effects <span class="fx">T</span> (tempo) and <span class="fx">A</span> (ticks per row) change these settings from their row onwards. Putting <span class="fx">T5A</span> on the first row sets the tempo to 90, because effect numbers are <a href="effects.html#why-letters-in-the-numbers">hexadecimal</a>.</p>
+<p>Remember to put the tempo back if only one part should be different.</p><nav class="pager" aria-label="Previous and next page"><a class="button" href="mixer.html" rel="prev">Back: The Mixer page</a><a class="button next" href="effects.html" rel="next">Next: Effects: how they work</a></nav></article></div>
+</main>
+<footer class="bottom"><div class="wrap">
+<div class="about"><h2>Lavender Tracker</h2><p>A free music tracker that explains itself. Open source under the MIT licence.</p><p>No cookies, no tracking.</p></div>
+<div><h2>Program</h2><ul><li><a href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a></li><li><a href="https://github.com/dqfc/lavendertracker/releases">All versions</a></li><li><a href="https://github.com/dqfc/lavendertracker">Source code</a></li></ul></div>
+<div><h2>Learn</h2><ul><li><a href="../manual/">Manual</a></li><li><a href="../manual/first-song.html">Your first beat</a></li><li><a href="../manual/shortcuts.html">Keyboard shortcuts</a></li><li><a href="../format.html">File format</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="../contribute.html">Get involved</a></li><li><a href="https://github.com/dqfc/lavendertracker/issues">Report a problem</a></li><li><a href="../licence.html">Licence and credits</a></li></ul></div>
+</div></footer>
+</body>
+</html>

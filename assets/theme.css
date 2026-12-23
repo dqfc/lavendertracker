@@ -1,0 +1,61 @@
+/* The two colour themes of Lavender Tracker. Written by source/build.py from src/app/theme.cpp. */
+:root {
+  --accent: #b79ff5;
+  --accent-text: #1c1826;
+  --bad: #f08a8a;
+  --chip-0: #8a69c3;
+  --chip-1: #c3a469;
+  --chip-2: #69c3bf;
+  --chip-3: #c369ae;
+  --chip-4: #93c369;
+  --chip-5: #6979c3;
+  --dim: #a59bbd;
+  --effect: #f7b27a;
+  --good: #8fd694;
+  --instrument: #7fd8cc;
+  --line: #443a5e;
+  --note: #f4efff;
+  --panel: #252033;
+  --playing: #54418a;
+  --raised: #322b45;
+  --row-bar: #302944;
+  --row-beat: #241f31;
+  --text: #ece7f8;
+  --volume: #b4dd7e;
+  --warn: #f2cc6b;
+  --window: #1c1826;
+  --faint: rgb(165 155 189 / .42);
+  --cursor-wash: rgb(183 159 245 / .2);
+  --shadow: rgb(0 0 0 / .7);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --accent: #7350cf;
+  --accent-text: #ffffff;
+  --bad: #b3261e;
+  --chip-0: #6940b0;
+  --chip-1: #b08940;
+  --chip-2: #40b0ab;
+  --chip-3: #b04096;
+  --chip-4: #74b040;
+  --chip-5: #4054b0;
+  --dim: #6c6188;
+  --effect: #a8480f;
+  --good: #2f7d36;
+  --instrument: #0b756d;
+  --line: #c9bde3;
+  --note: #2b2340;
+  --panel: #f1ecfa;
+  --playing: #cdbdf3;
+  --raised: #e4dcf5;
+  --row-bar: #e4dbf6;
+  --row-beat: #f2edfb;
+  --text: #2b2340;
+  --volume: #46700d;
+  --warn: #8a6200;
+  --window: #fbf9ff;
+  --faint: rgb(108 97 136 / .42);
+  --cursor-wash: rgb(115 80 207 / .16);
+  --shadow: rgb(43 35 64 / .35);
+  color-scheme: light;
+}

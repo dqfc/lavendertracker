@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Instrument page - Lavender Tracker</title>
+<meta name="description" content="This page (F4) decides how a sound behaves while a note lasts.">
+<link rel="canonical" href="https://dqfc.github.io/lavendertracker/manual/instrument-page.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Instrument page - Lavender Tracker">
+<meta property="og:description" content="This page (F4) decides how a sound behaves while a note lasts.">
+<meta property="og:url" content="https://dqfc.github.io/lavendertracker/manual/instrument-page.html">
+<meta property="og:image" content="https://dqfc.github.io/lavendertracker/assets/card.png">
+<meta property="og:image:alt" content="Lavender Tracker, with a song in its pattern grid">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#252033">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/widgets.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<script type="module" src="../assets/site.js"></script>
+</head>
+<body class="manual">
+<a class="skip" href="#content">Skip to the content</a>
+<div class="top"><nav class="menubar wrap" aria-label="Website">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="26" height="26">Lavender Tracker</a>
+<span class="pages"><a href="../manual/" aria-current=page>Manual</a><a href="../format.html">File format</a><a href="../contribute.html">Get involved</a><a href="https://github.com/dqfc/lavendertracker">GitHub</a></span>
+<span class="gap"></span>
+<button class="tool theme" type="button" aria-label="Change the colours" title="Dark or light colours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path fill="currentColor" stroke="none" d="M12 3.500a8.500 8.500 0 0 1 0 17z"/></svg></button>
+<a class="button default" href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a>
+</nav></div>
+<main id="content">
+<div class="wrap reader"><div class="side"><input type="search" id="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off"><nav class="contents" aria-label="Pages of the manual" aria-live="polite"><ul class="list"><li><a href="start.html">1. What is a tracker?</a></li><li><a href="first-song.html">2. Your first beat, step by step</a></li><li><a href="window.html">3. A tour of the window</a></li><li><a href="patterns.html">4. Patterns: writing notes</a></li><li><a href="order.html">5. The song order</a></li><li><a href="instruments.html">6. Instruments: adding sounds</a></li><li><a href="sound-page.html">7. The Sound page</a></li><li><a href="instrument-page.html" aria-current=page>8. The Instrument page</a></li><li><a href="mixer.html">9. The Mixer page</a></li><li><a href="timing.html">10. Tempo, speed and beats</a></li><li><a href="effects.html">11. Effects: how they work</a></li><li><a href="effect-list.html">12. Effects: the complete list</a></li><li><a href="volume-column.html">13. The volume column</a></li><li><a href="music.html">14. A little music theory</a></li><li><a href="recipes.html">15. Recipes: how do I...?</a></li><li><a href="files.html">16. Saving, opening and sharing</a></li><li><a href="shortcuts.html">17. Keyboard shortcuts</a></li><li><a href="other-trackers.html">18. Coming from another tracker</a></li><li><a href="trouble.html">19. When something is wrong</a></li><li><a href="glossary.html">20. Glossary</a></li></ul></nav></div><article class="paper"><h1 id="the-instrument-page">The Instrument page</h1>
+<p>This page (<kbd>F4</kbd>) decides how a sound behaves while a note lasts.</p>
+<h2 id="shapes-envelopes">Shapes (envelopes)<a class="anchor" href="#shapes-envelopes" aria-label="Link to this part">#</a></h2>
+<p>An <b>envelope</b> is a line that changes something during the note. You draw it by dragging dots. There are three:</p>
+<div class="table"><table><thead><tr><th>Shape</th><th>What it changes</th></tr></thead><tbody><tr><td>Volume shape</td><td>Loudness: a quick pluck, a slow swell, a long fade</td></tr><tr><td>Left/right shape</td><td>Position between the speakers</td></tr><tr><td>Pitch or filter shape</td><td>The pitch, or with the filter, the brightness</td></tr></tbody></table></div>
+<p>Start with <b>Ready-made shapes</b>, listen, and move the dots. Double-click adds a dot, right-click removes one.</p>
+<h3 id="waiting-while-the-note-is-held">Waiting while the note is held<a class="anchor" href="#waiting-while-the-note-is-held" aria-label="Link to this part">#</a></h3>
+<p>Tick <b>Wait at point</b> and the shape stops at that dot until a <a href="patterns.html#ending-a-note">note off</a>. An organ needs this: steady while the key is down, silent afterwards.</p>
+<h3 id="repeating-a-part">Repeating a part<a class="anchor" href="#repeating-a-part" aria-label="Link to this part">#</a></h3>
+<p><b>Repeat points</b> goes round between two dots, for pulsing and wobbling sounds.</p>
+<h2 id="when-notes-meet">When notes meet<a class="anchor" href="#when-notes-meet" aria-label="Link to this part">#</a></h2>
+<p>What should happen to a note that is still ringing when the next one starts in the same channel?</p>
+<div class="table"><table><thead><tr><th>The old note...</th><th>Good for</th></tr></thead><tbody><tr><td>stops at once</td><td>Basses, leads, most drums</td></tr><tr><td>rings on</td><td>Bells, pianos, cymbals</td></tr><tr><td>is released (note off)</td><td>Strings and pads with a soft ending</td></tr><tr><td>fades out</td><td>The same, but at the fade speed</td></tr></tbody></table></div>
+<p>If notes ring on, they can pile up. <b>Already ringing</b> prevents that: for example, playing the <i>same note</i> again can stop the first one.</p>
+<p><b>Fade speed</b> says how quickly a released note dies away. 0 means it never does.</p>
+<h2 id="filter">Filter<a class="anchor" href="#filter" aria-label="Link to this part">#</a></h2>
+<p>A <b>filter</b> takes away high tones.</p>
+<ul><li><b>Brightness</b> (also called <i>cutoff</i>): 127 lets everything through. Lower values sound duller and softer.</li><li><b>Resonance</b> emphasises the tones right at the edge. High values whistle and squelch.</li></ul>
+<p>To make the brightness move, choose <b>Pitch or filter shape</b>, tick the box for the filter, and pick the ready-made shape <i>Bright start, then dark</i>. That is the classic synthesizer bass.</p>
+<h2 id="level-and-variation">Level and variation<a class="anchor" href="#level-and-variation" aria-label="Link to this part">#</a></h2>
+<ul><li><b>Volume</b> is the best place to balance one instrument against the others.</li><li><b>Vary volume</b> and <b>Vary position</b> make every note a little different. A few percent make programmed drums sound alive.</li></ul>
+<h2 id="key-map">Key map<a class="anchor" href="#key-map" aria-label="Link to this part">#</a></h2>
+<p>Decides which sample each key plays, so that one instrument can be a whole drum kit. Add samples on the Sound page with the <b>+</b> button, then assign them to keys here. The library's <i>Drum kit</i> shows how it works.</p><nav class="pager" aria-label="Previous and next page"><a class="button" href="sound-page.html" rel="prev">Back: The Sound page</a><a class="button next" href="mixer.html" rel="next">Next: The Mixer page</a></nav></article></div>
+</main>
+<footer class="bottom"><div class="wrap">
+<div class="about"><h2>Lavender Tracker</h2><p>A free music tracker that explains itself. Open source under the MIT licence.</p><p>No cookies, no tracking.</p></div>
+<div><h2>Program</h2><ul><li><a href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a></li><li><a href="https://github.com/dqfc/lavendertracker/releases">All versions</a></li><li><a href="https://github.com/dqfc/lavendertracker">Source code</a></li></ul></div>
+<div><h2>Learn</h2><ul><li><a href="../manual/">Manual</a></li><li><a href="../manual/first-song.html">Your first beat</a></li><li><a href="../manual/shortcuts.html">Keyboard shortcuts</a></li><li><a href="../format.html">File format</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="../contribute.html">Get involved</a></li><li><a href="https://github.com/dqfc/lavendertracker/issues">Report a problem</a></li><li><a href="../licence.html">Licence and credits</a></li></ul></div>
+</div></footer>
+</body>
+</html>

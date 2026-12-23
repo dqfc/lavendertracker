@@ -1,0 +1,29 @@
+# The website of Lavender Tracker
+
+This branch is the website at <https://dqfc.github.io/lavendertracker/>. GitHub publishes whatever is pushed here. The program itself is on the [main branch](https://github.com/dqfc/lavendertracker).
+
+## Changing it
+
+The pages in the top folder, `manual` and `examples` are generated, so do not edit them. Change these instead:
+
+| To change | Edit |
+|---|---|
+| Text of the landing page, the file format and so on | `source/pages` |
+| The manual | `resources/manual` on the main branch |
+| The look | `assets/widgets.css` (controls) and `assets/site.css` (layout) |
+| The colours | `src/app/theme.cpp` on the main branch |
+| The menu, the footer and how everything is put together | `source/build.py` |
+
+Then rebuild it. This needs a checkout of the main branch in another folder:
+
+```bash
+source/build.sh ../lavendertracker
+```
+
+The colours, the manual, the demo song, its explanations and the screenshots all come from the program, so rebuild the website after each release.
+
+To look at it before pushing, run `python3 -m http.server` in this folder and open <http://localhost:8000>.
+
+## The CSS framework
+
+`assets/widgets.css` makes ordinary HTML look like a Qt program in the Fusion style. It has no dependencies and can be used elsewhere together with `assets/theme.css`. Its class names are explained at the top of the file.

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patterns: writing notes - Lavender Tracker</title>
+<meta name="description" content="Two rows of keys form two octaves. The letters are the white keys, and the row above them holds the black keys:">
+<link rel="canonical" href="https://dqfc.github.io/lavendertracker/manual/patterns.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Patterns: writing notes - Lavender Tracker">
+<meta property="og:description" content="Two rows of keys form two octaves. The letters are the white keys, and the row above them holds the black keys:">
+<meta property="og:url" content="https://dqfc.github.io/lavendertracker/manual/patterns.html">
+<meta property="og:image" content="https://dqfc.github.io/lavendertracker/assets/card.png">
+<meta property="og:image:alt" content="Lavender Tracker, with a song in its pattern grid">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#252033">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/widgets.css">
+<link rel="stylesheet" href="../assets/site.css">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<script type="module" src="../assets/site.js"></script>
+</head>
+<body class="manual">
+<a class="skip" href="#content">Skip to the content</a>
+<div class="top"><nav class="menubar wrap" aria-label="Website">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="26" height="26">Lavender Tracker</a>
+<span class="pages"><a href="../manual/" aria-current=page>Manual</a><a href="../format.html">File format</a><a href="../contribute.html">Get involved</a><a href="https://github.com/dqfc/lavendertracker">GitHub</a></span>
+<span class="gap"></span>
+<button class="tool theme" type="button" aria-label="Change the colours" title="Dark or light colours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path fill="currentColor" stroke="none" d="M12 3.500a8.500 8.500 0 0 1 0 17z"/></svg></button>
+<a class="button default" href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a>
+</nav></div>
+<main id="content">
+<div class="wrap reader"><div class="side"><input type="search" id="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off"><nav class="contents" aria-label="Pages of the manual" aria-live="polite"><ul class="list"><li><a href="start.html">1. What is a tracker?</a></li><li><a href="first-song.html">2. Your first beat, step by step</a></li><li><a href="window.html">3. A tour of the window</a></li><li><a href="patterns.html" aria-current=page>4. Patterns: writing notes</a></li><li><a href="order.html">5. The song order</a></li><li><a href="instruments.html">6. Instruments: adding sounds</a></li><li><a href="sound-page.html">7. The Sound page</a></li><li><a href="instrument-page.html">8. The Instrument page</a></li><li><a href="mixer.html">9. The Mixer page</a></li><li><a href="timing.html">10. Tempo, speed and beats</a></li><li><a href="effects.html">11. Effects: how they work</a></li><li><a href="effect-list.html">12. Effects: the complete list</a></li><li><a href="volume-column.html">13. The volume column</a></li><li><a href="music.html">14. A little music theory</a></li><li><a href="recipes.html">15. Recipes: how do I...?</a></li><li><a href="files.html">16. Saving, opening and sharing</a></li><li><a href="shortcuts.html">17. Keyboard shortcuts</a></li><li><a href="other-trackers.html">18. Coming from another tracker</a></li><li><a href="trouble.html">19. When something is wrong</a></li><li><a href="glossary.html">20. Glossary</a></li></ul></nav></div><article class="paper"><h1 id="patterns-writing-notes">Patterns: writing notes</h1>
+<h2 id="the-keyboard-is-a-piano">The keyboard is a piano<a class="anchor" href="#the-keyboard-is-a-piano" aria-label="Link to this part">#</a></h2>
+<p>Two rows of keys form two octaves. The letters are the white keys, and the row above them holds the black keys:</p>
+<pre> black      2   3       5   6   7       9   0
+ white    Q   W   E   R   T   Y   U   I   O   P      one octave higher
+
+ black      S   D       G   H   J       L   ;
+ white    Z   X   C   V   B   N   M   ,   .   /      the current octave
+</pre>
+<p><b>Z</b> is always a C. The panel at the bottom shows the same thing as a picture. The keys work by their position, so they form the same shape on every keyboard. If other letters are printed on yours, choose the layout under <b>File, Preferences</b> and the labels will match.</p>
+<p>Change the octave with <kbd>[</kbd> and <kbd>]</kbd>.</p>
+<h2 id="moving-around">Moving around<a class="anchor" href="#moving-around" aria-label="Link to this part">#</a></h2>
+<div class="table"><table><thead><tr><th>Key</th><th>Where it goes</th></tr></thead><tbody><tr><td>Arrow keys</td><td>One row or one column</td></tr><tr><td><kbd>Tab</kbd> and <kbd>Shift+Tab</kbd></td><td>Next or previous channel</td></tr><tr><td><kbd>PgDown</kbd> and <kbd>PgUp</kbd></td><td>One bar (16 rows) down or up</td></tr><tr><td><kbd>Home</kbd> and <kbd>End</kbd></td><td>First or last row</td></tr><tr><td><kbd>Ctrl+PgDown</kbd> and <kbd>Ctrl+PgUp</kbd></td><td>Next or previous pattern in the song</td></tr></tbody></table></div>
+<p>You can also click with the mouse and scroll with the wheel.</p>
+<h2 id="the-step">The step<a class="anchor" href="#the-step" aria-label="Link to this part">#</a></h2>
+<p>After you type a note, the cursor moves down by the <b>step</b>. Step 1 is for quick runs of notes. Step 4 puts a note on every beat. Step 0 stays in place, which is handy for trying out different notes. Set it with <b>Alt</b> and a number: <kbd>Alt+4</kbd> for 4.</p>
+<h2 id="typing-in-the-other-columns">Typing in the other columns<a class="anchor" href="#typing-in-the-other-columns" aria-label="Link to this part">#</a></h2>
+<div class="table"><table><thead><tr><th>Column</th><th>What to type</th></tr></thead><tbody><tr><td><span class="ins">Instrument</span></td><td>Two digits. Usually filled in for you.</td></tr><tr><td><span class="vol">Volume</span></td><td>A number from 00 to 64. A letter first makes it something else, see <a href="volume-column.html">the volume column</a>.</td></tr><tr><td><span class="fx">Effect</span></td><td>A letter and two digits. Or press <kbd>Enter</kbd> and pick from a list.</td></tr></tbody></table></div>
+<h2 id="ending-a-note">Ending a note<a class="anchor" href="#ending-a-note" aria-label="Link to this part">#</a></h2>
+<p>Many sounds stop by themselves. Others, such as an organ or strings, go on until something ends them:</p>
+<div class="table"><table><thead><tr><th>Shown as</th><th>Name</th><th>Key</th><th>What happens</th></tr></thead><tbody><tr><td><span class="note">===</span></td><td>Note off</td><td><kbd>1</kbd></td><td>Like letting go of a piano key. The sound ends, or fades out if the instrument is made that way.</td></tr><tr><td><span class="note">^^^</span></td><td>Note cut</td><td><kbd>Shift+1</kbd></td><td>Silence at once.</td></tr><tr><td><span class="note">~~~</span></td><td>Note fade</td><td>(no shortcut set)</td><td>Fades out at the instrument's fade speed.</td></tr></tbody></table></div>
+<p>A new note in the same channel also ends the old one.</p>
+<h2 id="selecting">Selecting<a class="anchor" href="#selecting" aria-label="Link to this part">#</a></h2>
+<p>Hold <b>Shift</b> and move with the arrow keys, or drag with the mouse. <kbd>Ctrl+A</kbd> selects the channel, and pressing it again selects the whole pattern. <kbd>Esc</kbd> lets go.</p>
+<p>Most commands work on the selection. Without one, they work on the cell under the cursor.</p>
+<div class="table"><table><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody><tr><td><kbd>Ctrl+X</kbd>, <kbd>Ctrl+C</kbd>, <kbd>Ctrl+V</kbd></td><td>Cut, copy and paste, as everywhere else</td></tr><tr><td><kbd>Ctrl+Shift+V</kbd></td><td>Paste, but only into empty cells</td></tr><tr><td><kbd>Ctrl+D</kbd></td><td>Repeat the selected rows right below</td></tr><tr><td><kbd>Del</kbd></td><td>Empty the cells</td></tr><tr><td><kbd>Alt+Up</kbd> and <kbd>Alt+Down</kbd></td><td>Notes: one semitone up or down. Numbers: a little more or less.</td></tr><tr><td><kbd>Alt+PgUp</kbd> and <kbd>Alt+PgDown</kbd></td><td>Notes: a whole octave. Numbers: a bigger step.</td></tr><tr><td><kbd>Ctrl+I</kbd></td><td>Fill in the values between the first and last selected row</td></tr><tr><td><kbd>Ctrl+R</kbd></td><td>Vary the volumes slightly</td></tr><tr><td><kbd>Ctrl+Shift+I</kbd></td><td>Give the notes the instrument selected on the left</td></tr></tbody></table></div>
+<p class="tip">Copied notes are ordinary text in the format that OpenMPT uses, so you can paste them into a message, a forum post, or OpenMPT itself.</p>
+<h2 id="making-room">Making room<a class="anchor" href="#making-room" aria-label="Link to this part">#</a></h2>
+<p><kbd>Ins</kbd> pushes the rest of the channel down by one row. <kbd>Ctrl+Backspace</kbd> pulls it up. Add <b>Shift</b> to do the same in all channels: <kbd>Shift+Ins</kbd> and <kbd>Ctrl+Shift+Backspace</kbd>.</p>
+<h2 id="playing-live">Playing live<a class="anchor" href="#playing-live" aria-label="Link to this part">#</a></h2>
+<p>While the music plays and <b>Write</b> is on, notes you play are written at the row that is sounding. Turn on practice mode (<kbd>Ctrl+E</kbd>) to play along without writing.</p>
+<p>If you move the cursor during playback, the view stops following so that you can work in peace. Press <kbd>Ctrl+L</kbd> to follow again.</p>
+<h2 id="channels">Channels<a class="anchor" href="#channels" aria-label="Link to this part">#</a></h2>
+<ul><li>The <b>M</b> button above a channel mutes it, and <b>S</b> plays only that channel. The keys are <kbd>Ctrl+M</kbd> and <kbd>Ctrl+Shift+M</kbd>.</li><li>Double-click a channel's name to change it. Good names make a song much easier to read.</li><li>The number of channels is set on the <a href="mixer.html">Mixer page</a>.</li></ul><nav class="pager" aria-label="Previous and next page"><a class="button" href="window.html" rel="prev">Back: A tour of the window</a><a class="button next" href="order.html" rel="next">Next: The song order</a></nav></article></div>
+</main>
+<footer class="bottom"><div class="wrap">
+<div class="about"><h2>Lavender Tracker</h2><p>A free music tracker that explains itself. Open source under the MIT licence.</p><p>No cookies, no tracking.</p></div>
+<div><h2>Program</h2><ul><li><a href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a></li><li><a href="https://github.com/dqfc/lavendertracker/releases">All versions</a></li><li><a href="https://github.com/dqfc/lavendertracker">Source code</a></li></ul></div>
+<div><h2>Learn</h2><ul><li><a href="../manual/">Manual</a></li><li><a href="../manual/first-song.html">Your first beat</a></li><li><a href="../manual/shortcuts.html">Keyboard shortcuts</a></li><li><a href="../format.html">File format</a></li></ul></div>
+<div><h2>Project</h2><ul><li><a href="../contribute.html">Get involved</a></li><li><a href="https://github.com/dqfc/lavendertracker/issues">Report a problem</a></li><li><a href="../licence.html">Licence and credits</a></li></ul></div>
+</div></footer>
+</body>
+</html>

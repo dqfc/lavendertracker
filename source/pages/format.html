@@ -1,0 +1,174 @@
+<h1>The .lavender file format</h1>
+<p>A <code>.lavender</code> file holds one song: the notes, the settings and all sounds. This page describes version&nbsp;1, the only version so far, so that other programs can read and write it.</p>
+<p>In one sentence: a 12-byte header, then a zlib-compressed block with JSON for everything except the sound data, followed by the sound data as plain 16-bit samples.</p>
+<div class="table"><table><tbody>
+<tr><td>File extension</td><td><code>.lavender</code></td></tr>
+<tr><td>MIME type</td><td><code>application/x-lavender-song</code> (not registered)</td></tr>
+<tr><td>Byte order</td><td>Little-endian, with one exception that is marked below</td></tr>
+<tr><td>Text</td><td>UTF-8</td></tr>
+</tbody></table></div>
+<p>To try things out, download <a href="examples/lavender-fields.lavender" download>lavender-fields.lavender</a>, the demo song of the program, or <a href="examples/scale.lavender" download>scale.lavender</a>, a very small song made by the <a href="#write">script below</a>.</p>
+
+<h2 id="file">The file</h2>
+<div class="table"><table>
+<thead><tr><th>Offset</th><th>Size</th><th>Type</th><th>Contents</th></tr></thead><tbody>
+<tr><td>0</td><td>8</td><td>bytes</td><td>The letters <code>LAVENDER</code></td></tr>
+<tr><td>8</td><td>4</td><td>u32</td><td>Version of the format: 1</td></tr>
+<tr><td>12</td><td>4</td><td>u32, <b>big-endian</b></td><td>Size of the body in bytes after unpacking</td></tr>
+<tr><td>16</td><td>to the end</td><td>zlib stream</td><td>The packed body (<a href="https://www.rfc-editor.org/rfc/rfc1950">RFC 1950</a>)</td></tr>
+</tbody></table></div>
+<p>The last two rows are exactly what Qt's <code>qCompress()</code> writes, which is why that one number is big-endian. The size is a hint for reserving memory. zlib finds the end by itself.</p>
+<p>The start of a file looks like this:</p>
+<pre><code>4C 41 56 45 4E 44 45 52   LAVENDER
+01 00 00 00               version 1
+{{hex-size}}               {{body-size}} bytes when unpacked
+{{hex-zlib}} ...                 zlib stream</code></pre>
+
+<h2 id="body">The body</h2>
+<p>The unpacked body is a row of blocks. Each block is a u32 with its size in bytes, followed by that many bytes. There is no padding between blocks.</p>
+<div class="table"><table>
+<thead><tr><th>Block</th><th>Contents</th></tr></thead><tbody>
+<tr><td>First</td><td>The song as a JSON object</td></tr>
+<tr><td>All others</td><td>Sound data. Samples in the JSON refer to them by number, starting at 0 for the first block after the JSON.</td></tr>
+</tbody></table></div>
+<p>A sound block holds signed 16-bit little-endian samples. For stereo, left and right take turns. The number of channels and the speed are in the JSON. Two samples may refer to the same block, so a sound that is used twice is stored once. They must then agree on the number of channels.</p>
+
+<h2 id="song">The song</h2>
+<p>This is the root object of the JSON. The column <i>If missing</i> says what the program assumes when a key is not there. Lists that are missing count as empty.</p>
+<div class="table"><table>
+<thead><tr><th>Key</th><th>Value</th><th>If missing</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>title</code></td><td>text</td><td>empty</td><td>Name of the song</td></tr>
+<tr><td><code>message</code></td><td>text</td><td>empty</td><td>Notes about the song, several lines</td></tr>
+<tr><td><code>speed</code></td><td>1 to 255</td><td>6</td><td>Ticks per row</td></tr>
+<tr><td><code>tempo</code></td><td>32 to 255</td><td>125</td><td>A tick lasts 2.5 / <code>tempo</code> seconds</td></tr>
+<tr><td><code>globalVolume</code></td><td>0 to 128</td><td>128</td><td>Song volume at the start</td></tr>
+<tr><td><code>mixVolume</code></td><td>0 to 128</td><td>64</td><td>How strongly the channels are added together</td></tr>
+<tr><td><code>separation</code></td><td>0 to 128</td><td>128</td><td>Stereo width: 0 is mono</td></tr>
+<tr><td><code>linearSlides</code></td><td>true, false</td><td>true</td><td>Pitch slides in even steps, or in those of the Amiga</td></tr>
+<tr><td><code>oldEffects</code></td><td>true, false</td><td>false</td><td>"Old effects" of Impulse Tracker</td></tr>
+<tr><td><code>compatGxx</code></td><td>true, false</td><td>false</td><td>Effect G has a memory of its own, apart from E and F</td></tr>
+<tr><td><code>rowsPerBeat</code></td><td>1 to 64</td><td>4</td><td>Only for display</td></tr>
+<tr><td><code>rowsPerBar</code></td><td>1 to 256</td><td>16</td><td>Only for display</td></tr>
+<tr><td><code>channels</code></td><td>list</td><td>required</td><td>1 to 64 <a href="#channels">channels</a>. Their number is the width of all patterns.</td></tr>
+<tr><td><code>orders</code></td><td>list of numbers</td><td><code>[0]</code></td><td>The <a href="#orders">song order</a></td></tr>
+<tr><td><code>patterns</code></td><td>list</td><td>one empty pattern</td><td>Up to 200 <a href="#patterns">patterns</a></td></tr>
+<tr><td><code>instruments</code></td><td>list</td><td>empty</td><td>Up to 99 <a href="#instruments">instruments</a>. The first one is number 1 in the pattern.</td></tr>
+</tbody></table></div>
+
+<h2 id="channels">Channels</h2>
+<div class="table"><table>
+<thead><tr><th>Key</th><th>Value</th><th>If missing</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>name</code></td><td>text</td><td>empty</td><td></td></tr>
+<tr><td><code>volume</code></td><td>0 to 64</td><td>64</td><td></td></tr>
+<tr><td><code>pan</code></td><td>0 to 64</td><td>32</td><td>0 left, 32 middle, 64 right</td></tr>
+<tr><td><code>surround</code></td><td>true, false</td><td>false</td><td>The right side is played upside down</td></tr>
+<tr><td><code>muted</code></td><td>true, false</td><td>false</td><td></td></tr>
+</tbody></table></div>
+
+<h2 id="orders">The song order</h2>
+<p>A list of up to 256 numbers. Each one is the index of a pattern, starting at 0. Two values are special:</p>
+<ul>
+  <li><b>254</b> is a divider and is skipped.</li>
+  <li><b>255</b> ends the song.</li>
+</ul>
+<p>Numbers of patterns that do not exist are skipped as well.</p>
+
+<h2 id="patterns">Patterns</h2>
+<div class="table"><table>
+<thead><tr><th>Key</th><th>Value</th><th>If missing</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>name</code></td><td>text</td><td>empty</td><td></td></tr>
+<tr><td><code>rows</code></td><td>1 to 256</td><td>64</td><td></td></tr>
+<tr><td><code>cells</code></td><td>list</td><td>empty</td><td>Only the cells that hold something, in any order</td></tr>
+</tbody></table></div>
+<h3 id="cells">Cells</h3>
+<p>To keep files small, a cell is a list of eight numbers instead of an object:</p>
+<pre><code>[row, channel, note, instrument, volume command, volume, effect, parameter]</code></pre>
+<p>For example, <code>[4, 0, 61, 1, 1, 48, 4, 4]</code> is <span class="note">C-5</span> <span class="ins">01</span> <span class="vol">v48</span> <span class="fx">D04</span> on row 4 of the first channel.</p>
+<div class="table"><table>
+<thead><tr><th>Place</th><th>Value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>row, channel</td><td>from 0</td><td>Cells outside the pattern are ignored</td></tr>
+<tr><td>note</td><td>0</td><td>No note</td></tr>
+<tr><td></td><td>1 to 120</td><td>C-0 to B-9. 61 is C-5, the note at which a sample plays at its own speed</td></tr>
+<tr><td></td><td>253, 254, 255</td><td>Note fade, note cut, note off</td></tr>
+<tr><td>instrument</td><td>0 to 99</td><td>0 is none</td></tr>
+<tr><td>volume command</td><td>0 to 10</td><td>See the next table</td></tr>
+<tr><td>volume</td><td>0 to 64 or 0 to 9</td><td>The number that belongs to the volume command</td></tr>
+<tr><td>effect</td><td>0 to 26</td><td>0 is none, 1 to 26 are the letters A to Z</td></tr>
+<tr><td>parameter</td><td>0 to 255</td><td>The two digits of the effect. <code>D04</code> is effect 4, parameter 4.</td></tr>
+</tbody></table></div>
+<p>The manual explains <a href="manual/effect-list.html">what every effect does</a>. They follow Impulse Tracker.</p>
+<h3 id="volume-commands">Volume commands</h3>
+{{volume-commands}}
+
+<h2 id="instruments">Instruments</h2>
+<div class="table"><table>
+<thead><tr><th>Key</th><th>Value</th><th>If missing</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>name</code></td><td>text</td><td>empty</td><td></td></tr>
+<tr><td><code>samples</code></td><td>list</td><td>empty</td><td>Up to 32 <a href="#samples">samples</a></td></tr>
+<tr><td><code>keymap</code></td><td>240 numbers</td><td>each note plays itself with sample 0</td><td>Two numbers for each note from C-0 to B-9: the note to really play (1 to 120), and the index of the sample</td></tr>
+<tr><td><code>globalVolume</code></td><td>0 to 128</td><td>128</td><td>Overall level</td></tr>
+<tr><td><code>pan</code></td><td>-1 to 64</td><td>-1</td><td>Position. -1 leaves that to the channel.</td></tr>
+<tr><td><code>fadeOut</code></td><td>0 to 256</td><td>0</td><td>How fast a released note fades: <code>fadeOut</code> / 1024 of its level on every tick. 0 is never.</td></tr>
+<tr><td><code>newNote</code></td><td>0 to 3</td><td>0</td><td>What a new note does to the old one: 0 cuts it, 1 lets it ring, 2 releases it, 3 fades it</td></tr>
+<tr><td><code>dupCheck</code></td><td>0 to 3</td><td>0</td><td>What counts as already ringing: 0 nothing, 1 the same note, 2 the same sample, 3 the same instrument</td></tr>
+<tr><td><code>dupAction</code></td><td>0 to 2</td><td>0</td><td>What happens to it then: 0 cut, 1 note off, 2 fade</td></tr>
+<tr><td><code>pitchPan</code></td><td>2 numbers</td><td><code>[0, 60]</code></td><td>Position that depends on the note: strength (-32 to 32) and the note in the middle (0 to 119, so 60 is C-5)</td></tr>
+<tr><td><code>random</code></td><td>2 numbers</td><td><code>[0, 0]</code></td><td>Chance for each note: volume (0 to 100 percent) and position (0 to 64)</td></tr>
+<tr><td><code>filter</code></td><td>2 numbers</td><td><code>[-1, -1]</code></td><td>Cutoff and resonance, 0 to 127 each. -1 is off.</td></tr>
+<tr><td><code>volEnv</code></td><td>envelope</td><td>off</td><td>Volume shape, values 0 to 64</td></tr>
+<tr><td><code>panEnv</code></td><td>envelope</td><td>off</td><td>Left/right shape, values -32 to 32</td></tr>
+<tr><td><code>pitchEnv</code></td><td>envelope</td><td>off</td><td>Pitch or filter shape, values -32 to 32. For the pitch, one step is half a semitone.</td></tr>
+<tr><td><code>pitchEnvIsFilter</code></td><td>true, false</td><td>false</td><td>Whether that shape moves the filter instead of the pitch</td></tr>
+</tbody></table></div>
+
+<h3 id="envelopes">Envelopes</h3>
+<div class="table"><table>
+<thead><tr><th>Key</th><th>Value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>on</code></td><td>true, false</td><td>Whether it is used</td></tr>
+<tr><td><code>points</code></td><td>list of <code>[tick, value]</code></td><td>Up to 25 points. The first is at tick 0, and each one is later than the one before, up to tick 9999. Between points the value moves in a straight line.</td></tr>
+<tr><td><code>loop</code>, <code>loopStart</code>, <code>loopEnd</code></td><td>true or false, then two indexes into <code>points</code></td><td>A part that repeats for ever</td></tr>
+<tr><td><code>sustain</code>, <code>susStart</code>, <code>susEnd</code></td><td>the same</td><td>A part that repeats until the note is released. Start and end may be the same point: the envelope then waits there.</td></tr>
+<tr><td><code>carry</code></td><td>true, false</td><td>A new note continues where the last one was, instead of starting again</td></tr>
+</tbody></table></div>
+<p>Missing keys count as false, 0 or empty.</p>
+
+<h2 id="samples">Samples</h2>
+<div class="table"><table>
+<thead><tr><th>Key</th><th>Value</th><th>If missing</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>name</code></td><td>text</td><td>empty</td><td></td></tr>
+<tr><td><code>sound</code></td><td>index</td><td>-1</td><td>The sound block to play. -1 is none.</td></tr>
+<tr><td><code>channels</code></td><td>1, 2</td><td>1</td><td>Mono or stereo</td></tr>
+<tr><td><code>c5speed</code></td><td>100 to 10000000</td><td>44100</td><td>Frames per second at C-5. Note <i>n</i> plays at <code>c5speed</code> &times; 2<sup>(<i>n</i> - 61) / 12</sup>.</td></tr>
+<tr><td><code>volume</code></td><td>0 to 64</td><td>64</td><td>For notes without a volume of their own</td></tr>
+<tr><td><code>globalVolume</code></td><td>0 to 64</td><td>64</td><td>Overall level</td></tr>
+<tr><td><code>pan</code></td><td>-1 to 64</td><td>-1</td><td>Position. -1 leaves it alone. Otherwise it wins over that of the instrument.</td></tr>
+<tr><td><code>loop</code></td><td>object</td><td>off</td><td>Repeats for ever</td></tr>
+<tr><td><code>sustain</code></td><td>object</td><td>off</td><td>Repeats until the note is released, then playing goes on with <code>loop</code> or to the end</td></tr>
+<tr><td><code>vibrato</code></td><td>4 numbers</td><td><code>[0, 0, 0, 0]</code></td><td>Automatic vibrato: speed (0 to 64), depth (0 to 64), how fast it sets in (0 to 255, where 0 is at once) and shape (0 smooth, 1 ramp, 2 square, 3 random)</td></tr>
+</tbody></table></div>
+<p>A loop looks like <code>{"mode": 1, "start": 0, "end": 168}</code>. The mode is 0 for off, 1 for forwards and 2 for back and forth. Start and end are counted in frames, and <code>end</code> is the first frame that is <b>not</b> part of the loop. A frame is one sample for mono, and a left and a right one for stereo.</p>
+
+<h2 id="rules">Rules for programs</h2>
+<h3 id="reading">Reading</h3>
+<ul>
+  <li>Refuse a file whose version is higher than the one you know, and tell the user that a newer program is needed.</li>
+  <li>Ignore keys that you do not know. Newer programs may add some without raising the version.</li>
+  <li>Bring numbers that are too big or too small into their range. Lavender Tracker does that too. It only refuses files that cannot be unpacked, whose JSON is broken, or that do not have 1 to 64 channels.</li>
+</ul>
+<h3 id="writing">Writing</h3>
+<ul>
+  <li>Write at least one channel, one pattern and one entry in the order.</li>
+  <li>Stay within the limits above. The order of the keys does not matter.</li>
+  <li>Write to a temporary file first and rename it when it is complete, so that a crash cannot destroy a song.</li>
+</ul>
+
+<h2 id="read">Example: reading a song</h2>
+<p>This Python script shows what is in a file. It needs nothing but Python 3. Download it as <a href="examples/read_lavender.py" download>read_lavender.py</a>.</p>
+<pre><code>{{read-example}}</code></pre>
+
+<h2 id="write">Example: writing a song</h2>
+<p>This one makes a complete song: a scale, played by a square wave. It leaves out every key whose standard value is good enough. Download it as <a href="examples/write_lavender.py" download>write_lavender.py</a>.</p>
+<pre><code>{{write-example}}</code></pre>
+
+<h2 id="source">Where this comes from</h2>
+<p>The program's own reader and writer are in <a href="{{repo}}/blob/main/src/io/lavender_format.cpp">lavender_format.cpp</a>, and the song itself is described in <a href="{{repo}}/blob/main/src/core/song.h">song.h</a>. If this page and the program disagree, please <a href="{{repo}}/issues">tell us</a>. You may implement the format in any program, under any licence.</p>
