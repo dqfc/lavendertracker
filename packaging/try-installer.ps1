@@ -13,6 +13,11 @@ function Check([string]$What, $Is) {
     if (-not $Is) { throw "This is not so: $What" }
     "ok: $What"
 }
+# For what happens a moment later: looks again and again, for up to 20 seconds.
+function Check-Soon([string]$What, [scriptblock]$Is) {
+    for ($try = 0; $try -lt 100 -and -not (& $Is); $try++) { Start-Sleep -Milliseconds 200 }
+    Check $What (& $Is)
+}
 function Run([string]$File, [string]$Arguments) {
     (Start-Process $File $Arguments -Wait -PassThru).ExitCode
 }
@@ -54,11 +59,11 @@ Check 'the program is there' (Test-Path "$other\lavendertracker.exe")
 Check 'only the song is left in the old folder' ((Get-ChildItem $standard -Name) -eq 'my song.lavender')
 
 '--- Remove'
+# The uninstaller lets a copy of itself do the work, and does not wait for it.
 Check 'it uninstalls' ((Run "$other\uninstall.exe" '/S') -eq 0)
-for ($i = 0; $i -lt 20 -and (Test-Path $other); $i++) { Start-Sleep 1 }
-Check 'the folder is gone' (-not (Test-Path $other))
-Check 'the Start menu entry is gone' (-not (Test-Path $startMenu))
-Check 'it is not in the list of programs' (-not (Test-Path $entry))
-Check 'the file type is gone' (-not (Test-Path 'HKCU:\Software\Classes\LavenderTracker.Song') -and -not (Test-Path 'HKCU:\Software\Classes\.lavender'))
+Check-Soon 'the folder is gone' { -not (Test-Path $other) }
+Check-Soon 'the Start menu entry is gone' { -not (Test-Path $startMenu) }
+Check-Soon 'it is not in the list of programs' { -not (Test-Path $entry) }
+Check-Soon 'the file type is gone' { -not (Test-Path 'HKCU:\Software\Classes\LavenderTracker.Song') -and -not (Test-Path 'HKCU:\Software\Classes\.lavender') }
 Check 'the song is still there' (Test-Path "$standard\my song.lavender")
 Remove-Item -Recurse $standard
