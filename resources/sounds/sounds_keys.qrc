@@ -1,0 +1,25 @@
+<RCC>
+    <qresource prefix="/sounds">
+        <file>piano/C1.wav</file>
+        <file>piano/C2.wav</file>
+        <file>piano/C3.wav</file>
+        <file>piano/C4.wav</file>
+        <file>piano/C5.wav</file>
+        <file>piano/C6.wav</file>
+        <file>harpsichord/C2.wav</file>
+        <file>harpsichord/C3.wav</file>
+        <file>harpsichord/C4.wav</file>
+        <file>harpsichord/C5.wav</file>
+        <file>harpsichord/C6.wav</file>
+        <file>vibraphone/D5.wav</file>
+        <file>vibraphone/E6.wav</file>
+        <file>vibraphone/F3.wav</file>
+        <file>glockenspiel/G5.wav</file>
+        <file>glockenspiel/G6.wav</file>
+        <file>glockenspiel/G7.wav</file>
+        <file>kalimba/A5.wav</file>
+        <file>kalimba/B3.wav</file>
+        <file>kalimba/Cs5.wav</file>
+        <file>kalimba/Fs4.wav</file>
+    </qresource>
+</RCC>

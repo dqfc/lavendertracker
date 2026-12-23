@@ -1,6 +1,8 @@
 #include "starter_sounds.h"
 #include "sample_ops.h"
 
+#include "../io/recorded_sounds.h"
+
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -508,6 +510,31 @@ Instrument wind()
     return ins;
 }
 
+// ------------------------------------------------------------ recordings ---
+
+Instrument acousticKit()
+{
+    return Recorded::kit("Acoustic drum kit",
+        {{"Kick", "kick", 0, 64}, {"Side stick", "sidestick", 1, 50}, {"Snare", "snare", 2, 56}, {"Rimshot", "rimshot", 3, 56},
+         {"Low tom", "lowtom", 5, 58}, {"Closed hi-hat", "closedhat", 6, 54}, {"High tom", "hightom", 7, 58},
+         {"Ride bell", "ridebell", 8, 50}, {"Ride", "ride", 9, 54}, {"Open hi-hat", "openhat", 10, 50}, {"Crash", "crash", 11, 46}});
+}
+
+// Lets the old note fade while the new one starts, as in a group of players.
+Instrument holding(Instrument ins)
+{
+    ins.nna = NewNoteAction::Fade;
+    return ins;
+}
+
+// Lets notes ring on together, unless the same one is played again.
+Instrument ringing(Instrument ins)
+{
+    ins.nna = NewNoteAction::Continue;
+    ins.dupCheck = DupCheck::Note;
+    return ins;
+}
+
 } // namespace
 
 const std::vector<StarterSound> &starterSounds()
@@ -553,6 +580,47 @@ const std::vector<StarterSound> &starterSounds()
         {"laser", "Laser zap", "Effects", "Pew!", laser},
         {"coin", "Coin", "Effects", "A cheerful two-note pickup sound.", coin},
         {"wind", "Wind", "Effects", "Endless soft wind, for atmosphere.", wind},
+        // --- recordings, see ../io/recorded_sounds.h ---
+        {"real-kit", "Acoustic drum kit (all in one)", "Real drums", "A whole jazz drum kit. In every octave: C kick, C# side stick, D snare, D# rimshot, F low tom, F# closed hi-hat, G high tom, G# ride bell, A ride, A# open hi-hat, B crash.", acousticKit},
+        {"real-kick", "Acoustic kick", "Real drums", "A real bass drum, hit with the pedal. Softer and rounder than the electronic kick.", [] { return Recorded::drum("Acoustic kick", "kick", 64); }},
+        {"real-snare", "Acoustic snare", "Real drums", "A firm hit in the middle of a real snare drum. Usually on rows 4 and 12.", [] { return Recorded::drum("Acoustic snare", "snare", 56); }},
+        {"real-rimshot", "Acoustic rimshot", "Real drums", "The stick hits the skin and the rim at once: the loudest, sharpest snare. Good for accents.", [] { return Recorded::drum("Acoustic rimshot", "rimshot", 56); }},
+        {"real-sidestick", "Side stick", "Real drums", "The stick lies on the snare and taps the rim. A quiet, woody click for ballads and bossa nova.", [] { return Recorded::drum("Side stick", "sidestick", 50); }},
+        {"real-toms", "Acoustic toms", "Real drums", "Two real toms: every C is the low one, every G the high one. For fills at the end of a pattern.", [] { return Recorded::kit("Acoustic toms", {{"Low tom", "lowtom", 0, 58}, {"High tom", "hightom", 7, 58}}); }},
+        {"real-hat", "Acoustic hi-hat, closed", "Real drums", "Two real cymbals pressed together. Put it on every second row, and vary the volume to make it swing.", [] { return Recorded::drum("Acoustic hi-hat, closed", "closedhat", 54); }},
+        {"real-openhat", "Acoustic hi-hat, open", "Real drums", "The same cymbals held apart, so they hiss. Follow it with a closed one in the same channel to stop it.", [] { return Recorded::drum("Acoustic hi-hat, open", "openhat", 50); }},
+        {"real-ride", "Ride cymbal", "Real drums", "A large cymbal with a clear ping, used instead of the hi-hat in choruses and jazz.", [] { return Recorded::drum("Ride cymbal", "ride", 54); }},
+        {"real-crash", "Acoustic crash", "Real drums", "A real crash cymbal. Marks the start of a new part of the song.", [] { return Recorded::drum("Acoustic crash", "crash", 46); }},
+
+        {"real-claps", "Group of clapping hands", "Real percussion", "Several people clapping once, together.", [] { return Recorded::drum("Group clap", "claps", 52); }},
+        {"real-tambourine", "Tambourine", "Real percussion", "A bright jingle. Often played together with the snare.", [] { return Recorded::drum("Tambourine", "tambourine", 44); }},
+        {"real-shaker", "Hand shaker", "Real percussion", "A small shaker, moved once. Quiet steady rows of it make a rhythm flow.", [] { return Recorded::drum("Hand shaker", "shaker", 44); }},
+        {"real-cowbell", "Acoustic cowbell", "Real percussion", "A real metal cowbell hit with a stick.", [] { return Recorded::drum("Acoustic cowbell", "cowbell", 46); }},
+        {"real-bongos", "Bongos", "Real percussion", "A pair of small hand drums: every C is the low one, every G the high one.", [] { return Recorded::kit("Bongos", {{"Low bongo", "lowbongo", 0, 54}, {"High bongo", "highbongo", 7, 54}}); }},
+        {"real-congas", "Congas", "Real percussion", "Tall hand drums, deeper than bongos: every C is the low one, every G the high one.", [] { return Recorded::kit("Congas", {{"Low conga", "lowconga", 0, 58}, {"High conga", "highconga", 7, 58}}); }},
+        {"real-claves", "Claves", "Real percussion", "Two hardwood sticks struck together. The click that leads Cuban rhythms.", [] { return Recorded::drum("Claves", "claves", 44); }},
+        {"real-woodblock", "Wood block", "Real percussion", "A dry, hollow knock. Tick-tock.", [] { return Recorded::drum("Wood block", "woodblock", 46); }},
+        {"real-guiro", "Guiro", "Real percussion", "A ridged gourd scraped with a stick: rrrrip.", [] { return Recorded::drum("Guiro", "guiro", 46); }},
+        {"real-triangle", "Triangle", "Real percussion", "A thin, silvery ring that carries over everything. A little is enough.", [] { return Recorded::drum("Triangle", "triangle", 36); }},
+        {"real-timpani", "Timpani", "Real percussion", "Orchestral kettle drums, which play notes. Best in octaves 3 and 4.", [] { return Recorded::instrument("Timpani", "timpani", 60, 0); }, 49},
+        {"real-gong", "Gong", "Real percussion", "A big gong that swells after the hit and rings for a long time.", [] { return Recorded::drum("Gong", "gong", 52); }},
+
+        {"real-piano", "Grand piano", "Real instruments", "A concert grand piano. Suits any style, in every octave.", [] { return Recorded::instrument("Grand piano", "piano", 60, 60); }},
+        {"real-harpsichord", "Harpsichord", "Real instruments", "The piano's older relative, with plucked strings. Instantly sounds like the 18th century.", [] { return Recorded::instrument("Harpsichord", "harpsichord", 46, 90); }},
+        {"real-pipeorgan", "Church organ", "Real instruments", "A loud pipe organ. Holds a note for as long as you like.", [] { return holding(Recorded::instrument("Church organ", "pipeorgan", 44, 60)); }},
+        {"real-vibraphone", "Vibraphone", "Real instruments", "Metal bars played with soft mallets. Mellow and jazzy.", [] { return ringing(Recorded::instrument("Vibraphone", "vibraphone", 52, 40)); }},
+        {"real-glockenspiel", "Glockenspiel", "Real instruments", "Small steel bars: bright and sparkling. Double a melody with it, one octave higher.", [] { return ringing(Recorded::instrument("Glockenspiel", "glockenspiel", 40, 0)); }, 73},
+        {"real-kalimba", "Kalimba", "Real instruments", "An African thumb piano, with metal tongues plucked by the thumbs. Warm and gentle.", [] { return ringing(Recorded::instrument("Kalimba", "kalimba", 58, 0)); }},
+        {"real-harp", "Concert harp", "Real instruments", "Large plucked harp. Beautiful for broken chords, one note after the other.", [] { return ringing(Recorded::instrument("Concert harp", "harp", 56, 30)); }},
+        {"real-strumstick", "Strumstick", "Real instruments", "A small folk guitar with three strings, plucked with the fingers. Stands in well for an acoustic guitar.", [] { return Recorded::instrument("Strumstick", "strumstick", 54, 70); }},
+        {"real-doublebass", "Double bass, plucked", "Real instruments", "The bass of jazz and folk bands. Play it low, in octaves 2 and 3.", [] { return Recorded::instrument("Double bass", "doublebass", 64, 80); }, 37},
+        {"real-violins", "Violins", "Real instruments", "A group of violins playing long notes. Best from octave 4 upwards.", [] { return holding(Recorded::instrument("Violins", "violins", 48, 40)); }},
+        {"real-cellos", "Cellos", "Real instruments", "A group of cellos, deep and warm. Best in octaves 3 and 4, below the violins.", [] { return holding(Recorded::instrument("Cellos", "cellos", 54, 40)); }, 49},
+        {"real-trumpet", "Trumpet", "Real instruments", "One trumpet, bright and proud. Good for fanfares and lead melodies.", [] { return Recorded::instrument("Trumpet", "trumpet", 56, 130); }},
+        {"real-horn", "French horn", "Real instruments", "Round and noble. Long, slow notes with it sound like film music.", [] { return Recorded::instrument("French horn", "horn", 52, 90); }, 54},
+        {"real-saxophone", "Tenor saxophone", "Real instruments", "Smooth and a little breathy, for melodies in octaves 3 to 5.", [] { return Recorded::instrument("Tenor saxophone", "saxophone", 48, 130); }, 54},
+        {"real-flute", "Flute", "Real instruments", "Soft and airy, with a gentle natural vibrato. Plays from octave 5 upwards.", [] { return Recorded::instrument("Flute", "flute", 48, 110); }, 66},
+        {"real-clarinet", "Clarinet", "Real instruments", "Smooth, woody and calm. Works in every octave from 4 to 6.", [] { return Recorded::instrument("Clarinet", "clarinet", 48, 130); }},
     };
     return list;
 }

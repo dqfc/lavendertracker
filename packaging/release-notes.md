@@ -13,8 +13,10 @@ Make the file executable (in its properties, or with `chmod +x`) and start it. I
 ## What it can do
 
 - Pattern editor, song order, sample editor, instrument page and mixer
-- A library of ready-made sounds and a demo song
+- A library of 72 ready-made sounds: drums, basses, chiptune waves, and recordings of a grand piano, strings, wind instruments, a drum kit and more. All are free to use in your music
 - Opens .it, .xm, .s3m and .mod. Saves .lavender and .it, and exports WAV
 - Shortcuts that follow a few simple rules, can all be changed, and include a classic tracker set
 
-It does not support plug-ins (VST) or MIDI.
+It does not support plug-ins (VST) or MIDI. To load MP3, FLAC or OGG files as sounds, the free program [ffmpeg](https://ffmpeg.org) must be installed. WAV files always work.
+
+Lavender Tracker is free software under the MIT licence. The recordings are in the public domain; `sounds.md` among the licence files says who made them.

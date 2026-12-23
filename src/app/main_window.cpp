@@ -440,7 +440,9 @@ void MainWindow::defineCommands()
     c.add("save-manual", g, "Save the manual as a web page...", "For reading on a phone or tablet, or for printing.", "", "", [this] { saveManual(); });
     c.add("about", g, "About Lavender Tracker", "The version, and thanks.", "", "", [this] {
         QMessageBox::about(this, "About Lavender Tracker", QString("<h3>Lavender Tracker %1</h3><p>A music tracker for people who have never used one, and for those who have.</p>"
-                           "<p>It follows in the footsteps of Impulse Tracker, Schism Tracker and OpenMPT. All built-in sounds and the demo song are made by the program itself and may be used freely in your own music.</p>").arg(QApplication::applicationVersion()));
+                           "<p>It follows in the footsteps of Impulse Tracker, Schism Tracker and OpenMPT. You may use all built-in sounds freely in your own music, also in music you sell.</p>"
+                           "<p>The sounds called <i>real</i> are recordings that their makers gave to everyone: the VCSL and VSCO 2 collections by Versilian Studios, and Virtuosity Drums, played by Austin McMahon. All others, and the demo song, are made by the program itself.</p>"
+                           "<p>Lavender Tracker is free software under the MIT licence.</p>").arg(QApplication::applicationVersion()));
     });
 }
 

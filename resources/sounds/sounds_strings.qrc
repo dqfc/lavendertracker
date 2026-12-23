@@ -1,0 +1,26 @@
+<RCC>
+    <qresource prefix="/sounds">
+        <file>harp/A4.wav</file>
+        <file>harp/B3.wav</file>
+        <file>harp/C3.wav</file>
+        <file>harp/D2.wav</file>
+        <file>strumstick/A3.wav</file>
+        <file>strumstick/B4.wav</file>
+        <file>strumstick/D3.wav</file>
+        <file>strumstick/E4.wav</file>
+        <file>doublebass/A2.wav</file>
+        <file>doublebass/As1.wav</file>
+        <file>doublebass/E1.wav</file>
+        <file>doublebass/E2.wav</file>
+        <file>doublebass/E3.wav</file>
+        <file>violins/A4.wav</file>
+        <file>violins/D4.wav</file>
+        <file>violins/E5.wav</file>
+        <file>violins/G3.wav</file>
+        <file>cellos/A3.wav</file>
+        <file>cellos/C2.wav</file>
+        <file>cellos/D3.wav</file>
+        <file>cellos/E4.wav</file>
+        <file>cellos/G2.wav</file>
+    </qresource>
+</RCC>

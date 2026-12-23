@@ -25,6 +25,7 @@
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QVBoxLayout>
+#include <algorithm>
 
 InstrumentPanel::InstrumentPanel(Session *session, QWidget *parent) : QWidget(parent), m_session(session)
 {
@@ -45,7 +46,7 @@ InstrumentPanel::InstrumentPanel(Session *session, QWidget *parent) : QWidget(pa
         QAction *a = menu->addAction(text, this, slot);
         a->setToolTip(tip);
     };
-    item("From the sound library...", "Drums, basses, keys and more that come with the program. The easiest way to start.", &InstrumentPanel::openLibrary);
+    item("From the sound library...", "Drums, basses, keys, real instruments and more that come with the program. The easiest way to start.", &InstrumentPanel::openLibrary);
     item("From a sound file...", "Load your own recording: WAV, MP3, FLAC, OGG...", &InstrumentPanel::loadFiles);
     item("From another song...", "Borrow instruments from a tracker song (.it, .xm, .s3m, .mod or .lavender).", &InstrumentPanel::importFromSong);
     menu->addSeparator();
@@ -329,7 +330,7 @@ SoundLibraryDialog::SoundLibraryDialog(Session *session, QWidget *parent) : QDia
     m_addButton->setEnabled(false);
     buttons->addButton("Done", QDialogButtonBox::RejectRole);
     box->addWidget(buttons);
-    Help::describe(m_tree, "Sound library", "Ready-made sounds that come with the program. You may use them freely in your songs.", {}, "instruments");
+    Help::describe(m_tree, "Sound library", "Ready-made sounds that come with the program. The groups called \"Real\" are recordings of real instruments. You may use all of them freely in your songs.", {}, "instruments");
 
     connect(m_tree, &QTreeWidget::currentItemChanged, this, [this] { select(); });
     connect(m_tree, &QTreeWidget::itemClicked, this, [this](QTreeWidgetItem *it) { if (it == m_tree->currentItem()) select(); });
@@ -347,9 +348,11 @@ void SoundLibraryDialog::select()
     m_addButton->setEnabled(!id.isEmpty());
     if (id.isEmpty()) return;
     m_about->setText(it->text(1));
-    auto ins = std::make_shared<Instrument>(makeStarterSound(id));
+    const auto &all = starterSounds();
+    const auto sound = std::find_if(all.begin(), all.end(), [&](const StarterSound &s) { return s.id == id; });
+    auto ins = std::make_shared<Instrument>(sound->make());
     m_session->audio().with([&](Player &p) { p.setAudition(ins); });
-    m_session->noteOn(0x40000, kNoteMiddleC, Player::kAudition);
+    m_session->noteOn(0x40000, sound->previewNote, Player::kAudition);
     QTimer::singleShot(450, this, [this] { m_session->noteOff(0x40000); });
 }
 

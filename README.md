@@ -94,7 +94,7 @@ Every key can be changed under **Help, Change shortcuts**. There you can also sw
 
 - Up to 64 channels, patterns of up to 256 rows, undo for everything
 - The Impulse Tracker effects, envelopes, filters, new note actions and volume column
-- A library of ready-made sounds, and an editor for your own recordings
+- A library of 72 ready-made sounds, from chiptune waves to a real grand piano, and an editor for your own recordings
 - Opens .it, .xm, .s3m and .mod. Saves .lavender and .it
 - Exports WAV files, as one file or one per channel
 - Dark and light colours, and safety copies in case of a crash
@@ -107,9 +107,11 @@ It does not support plug-ins (VST), MIDI, or saving as .xm, .s3m or .mod. In old
 |---|---|
 | `src/core` | The song, the effect catalogue, sample tools, built-in sounds |
 | `src/engine` | The player (turns a song into sound) and the audio output |
-| `src/io` | Reading and writing files |
+| `src/io` | Reading and writing files, and the built-in recordings |
 | `src/app` | The window |
 | `resources/manual` | The manual, one Markdown file per page |
+| `resources/sounds` | The recorded sounds, and [where they come from](resources/sounds/CREDITS.md) |
+| `tools/prepare_sounds.py` | Makes those from the original recordings; only needed to change them |
 | `tests` | Tests of the engine and the window |
 
 A few ideas explain most of the code:
@@ -127,3 +129,11 @@ ctest --test-dir build --output-on-failure
 They also check the explanations: a control without help text, a manual page that mentions an unknown command, or two commands on the same key make them fail.
 
 GitHub builds and tests every push for Linux and Windows (`.github/workflows/build.yml`). To publish a release, change the version in `CMakeLists.txt` and the text in `packaging/release-notes.md`, then push a tag with the same number, such as `v1.0.0`.
+
+## Licence
+
+Lavender Tracker is free software under the [MIT licence](LICENSE).
+
+The recorded sounds in `resources/sounds` were made by other people and are in the public domain (CC0). They come from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL), [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums). Thank you! The [full list](resources/sounds/CREDITS.md) names every file. All other sounds are computed by the program. You may use any of them in your music, also commercially, without asking or naming anyone.
+
+The downloads also contain Qt (LGPL 3) and SDL (zlib licence). Their terms are in the folder `licenses` of the Windows version, in `usr/share/doc/lavendertracker` inside the AppImage, and [here](packaging/licenses).

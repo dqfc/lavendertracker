@@ -1,0 +1,29 @@
+<RCC>
+    <qresource prefix="/sounds">
+        <file>trumpet/A3.wav</file>
+        <file>trumpet/As4.wav</file>
+        <file>trumpet/Ds4.wav</file>
+        <file>trumpet/F5.wav</file>
+        <file>horn/As2.wav</file>
+        <file>horn/C4.wav</file>
+        <file>horn/F3.wav</file>
+        <file>horn/F5.wav</file>
+        <file>saxophone/C3.wav</file>
+        <file>saxophone/C4.wav</file>
+        <file>saxophone/C5.wav</file>
+        <file>saxophone/Fs3.wav</file>
+        <file>saxophone/Fs4.wav</file>
+        <file>flute/A4.wav</file>
+        <file>flute/C4.wav</file>
+        <file>flute/C6.wav</file>
+        <file>flute/E5.wav</file>
+        <file>clarinet/As3.wav</file>
+        <file>clarinet/As4.wav</file>
+        <file>clarinet/D3.wav</file>
+        <file>clarinet/D5.wav</file>
+        <file>pipeorgan/C2.wav</file>
+        <file>pipeorgan/C3.wav</file>
+        <file>pipeorgan/C4.wav</file>
+        <file>pipeorgan/C5.wav</file>
+    </qresource>
+</RCC>

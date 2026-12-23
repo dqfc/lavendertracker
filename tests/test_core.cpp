@@ -207,12 +207,57 @@ private slots:
             s.addInstrument(makeStarterSound(info.id));
             Player player;
             player.setSong(std::make_shared<Song>(s));
-            player.previewOn(1, 1, kNoteMiddleC);
+            player.previewOn(1, 1, info.previewNote);
             auto out = play(player, 3);
             QVERIFY2(loudness(out, 0, info.id == "riser" ? 3 : 0.5) > 0.004, qPrintable(info.id));
             player.previewOff(1);
             play(player, 12);
             QVERIFY2(loudness(play(player, 0.5)) < 1e-3, qPrintable(info.id + " never stops"));
+        }
+    }
+
+    void recordedSoundsAreInTune()
+    {
+        int checked = 0;
+        for (const StarterSound &info : starterSounds()) {
+            if (info.category != "Real instruments") continue;
+            const Instrument ins = info.make();
+            QVERIFY(ins.samples.size() >= 3);
+            for (int n = 1; n <= kNumNotes; ++n) {
+                const KeyMapEntry &k = ins.keymap[size_t(n - 1)];
+                QVERIFY2(k.note == n && k.sample < ins.samples.size(), qPrintable(info.id));
+                if (n > 1) QVERIFY(k.sample >= ins.keymap[size_t(n - 2)].sample);   // higher keys, higher recordings
+            }
+            for (const Sample &s : ins.samples) {
+                if (!s.loop.active()) continue;            // struck and plucked tones confuse the measurement
+                const double hz = SampleOps::detectPitch(*s.data, s.c5speed);
+                QVERIFY2(hz > 0, qPrintable(s.name));
+                const double octaves = std::log2(hz / 261.6256);
+                QVERIFY2(std::abs(octaves - std::round(octaves)) * 1200 < 25, qPrintable(QString("%1: %2 Hz").arg(s.name).arg(hz)));
+                ++checked;
+            }
+        }
+        QVERIFY(checked > 25);
+    }
+
+    void recordedNotesHoldSteadily()
+    {
+        for (const char *id : {"real-violins", "real-cellos", "real-trumpet", "real-horn", "real-saxophone", "real-flute", "real-clarinet", "real-pipeorgan"}) {
+            Song s = Song::makeEmpty(1, 64);
+            s.addInstrument(makeStarterSound(id));
+            for (int note = 37; note <= 85; note += 6) {
+                Player player;
+                player.setSong(std::make_shared<Song>(s));
+                player.previewOn(1, 1, note);
+                const auto out = play(player, 6);
+                double low = 1, high = 0;
+                for (double t = 1; t < 5.5; t += 0.25) {
+                    const double level = loudness(out, t, t + 0.5);
+                    low = std::min(low, level);
+                    high = std::max(high, level);
+                }
+                QVERIFY2(low > high * 0.4, qPrintable(QString("%1, note %2: %3 to %4").arg(id, noteName(note)).arg(low).arg(high)));
+            }
         }
     }
 

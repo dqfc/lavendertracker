@@ -1,0 +1,30 @@
+<RCC>
+    <qresource prefix="/sounds">
+        <file>percussion/claps.wav</file>
+        <file>percussion/claves.wav</file>
+        <file>percussion/closedhat.wav</file>
+        <file>percussion/cowbell.wav</file>
+        <file>percussion/crash.wav</file>
+        <file>percussion/gong.wav</file>
+        <file>percussion/guiro.wav</file>
+        <file>percussion/highbongo.wav</file>
+        <file>percussion/highconga.wav</file>
+        <file>percussion/hightom.wav</file>
+        <file>percussion/kick.wav</file>
+        <file>percussion/lowbongo.wav</file>
+        <file>percussion/lowconga.wav</file>
+        <file>percussion/lowtom.wav</file>
+        <file>percussion/openhat.wav</file>
+        <file>percussion/ride.wav</file>
+        <file>percussion/ridebell.wav</file>
+        <file>percussion/rimshot.wav</file>
+        <file>percussion/shaker.wav</file>
+        <file>percussion/sidestick.wav</file>
+        <file>percussion/snare.wav</file>
+        <file>percussion/tambourine.wav</file>
+        <file>percussion/triangle.wav</file>
+        <file>percussion/woodblock.wav</file>
+        <file>timpani/B2.wav</file>
+        <file>timpani/E3.wav</file>
+    </qresource>
+</RCC>

@@ -53,11 +53,13 @@ jobs:
           version=$(sed -n 's/^project(.*VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
           DESTDIR=$PWD/AppDir cmake --install build
           install -Dm644 -t AppDir/usr/share/doc/lavendertracker packaging/licenses/*
+          install -Dm644 LICENSE AppDir/usr/share/doc/lavendertracker/LICENSE.txt
+          install -Dm644 resources/sounds/CREDITS.md AppDir/usr/share/doc/lavendertracker/sounds.md
           get() { curl -fsSL --retry 3 -o "$1" "https://github.com/linuxdeploy/$2/releases/download/$3/$1"; chmod +x "$1"; }
           get linuxdeploy-x86_64.AppImage linuxdeploy 1-alpha-20251107-1
           get linuxdeploy-plugin-qt-x86_64.AppImage linuxdeploy-plugin-qt 1-alpha-20250213-1
-          sha256sum linuxdeploy*.AppImage
           echo "c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d  linuxdeploy-x86_64.AppImage" | sha256sum -c
+          echo "15106be885c1c48a021198e7e1e9a48ce9d02a86dd0a1848f00bdbf3c1c92724  linuxdeploy-plugin-qt-x86_64.AppImage" | sha256sum -c
           export LDAI_OUTPUT=LavenderTracker-$version-linux-x86_64.AppImage LINUXDEPLOY_OUTPUT_VERSION=$version
           ./linuxdeploy-x86_64.AppImage --appdir AppDir --plugin qt --output appimage
           ls -l "$LDAI_OUTPUT"
@@ -155,6 +157,8 @@ jobs:
             --no-system-d3d-compiler --no-compiler-runtime "$name/lavendertracker.exe"
           mkdir "$name/licenses"
           cp packaging/licenses/* "$name/licenses"
+          cp LICENSE "$name/licenses/LICENSE.txt"
+          cp resources/sounds/CREDITS.md "$name/licenses/sounds.md"
           find "$name" -type f
           7z a -bso0 "$name.zip" "$name"
           ls -l "$name.zip"
