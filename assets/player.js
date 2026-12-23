@@ -2,7 +2,7 @@
 // program; the pattern moves along with it. The explanations are the ones that
 // the program's own Helper gives.
 const box = document.querySelector('.demo');
-const song = await fetch('assets/demo.json').then((r) => r.json());
+const song = await fetch(box.dataset.song).then((r) => r.json());
 const $ = (s) => box.querySelector(s);
 const grid = $('.grid'), table = grid.querySelector('table'), audio = $('audio');
 const playButton = $('.play'), followButton = $('.follow'), volume = $('.volume');

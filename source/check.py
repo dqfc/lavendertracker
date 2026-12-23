@@ -65,6 +65,7 @@ for f, p in pages.items():
         if re.match(r"https?:|data:", link):
             continue
         to, _, anchor = link.partition("#")
+        to = to.partition("?")[0]
         if to.startswith("/lavendertracker/"):
             target = root / to.removeprefix("/lavendertracker/")
         else:

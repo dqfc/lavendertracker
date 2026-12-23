@@ -186,7 +186,7 @@ def player():
     said = lambda css, code, title, text: f'<p><span class="mono {css}">{code}</span><b>{title}</b><br>{html.escape(text)}</p>'
     helper = (said("note", note, "Note", demo["notes"][note]) + said("ins", ins, "Instrument", f'Played by "{demo["instruments"][int(ins) - 1]}".')
               + said("vol", vol, "Volume column", demo["volumes"][vol]) + said("fx", fx, *demo["effects"][fx]))
-    return f"""<div class="window demo" data-order="{order}" data-pattern="{number}" data-row="{row}" data-channel="{channel}">
+    return f"""<div class="window demo" data-song="assets/demo.json" data-order="{order}" data-pattern="{number}" data-row="{row}" data-channel="{channel}">
 <div class="toolbar">
 <button class="tool play" type="button"><span class="off">{icon('play')}Play the song</span><span class="on">{icon('pause')}Pause</span></button>
 <button class="tool follow" type="button" aria-pressed="true" title="Follow: scroll along with the music">{icon('follow')}Follow</button>
@@ -391,6 +391,16 @@ def main_program():
     write("404.html", re.sub(r'(href|src)="(?!https?:|#|/)(?:\./)?([^"]*)"', rf'\1="{path}\2"', lost))
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     write(".nojekyll", "")
+    # Browsers keep files for a while. An address that changes with the contents
+    # stops them from using an old file together with a new page.
+    known = {}
+    def fresh(m):
+        name = m[1].split("assets/")[-1]
+        if name not in known:
+            known[name] = hashlib.sha256((out / "assets" / name).read_bytes()).hexdigest()[:8]
+        return f'"{m[1]}?v={known[name]}"'
+    for f in [*out.glob("*.html"), *out.glob("manual/*.html")]:
+        f.write_text(re.sub(r'"((?:\.\./|/lavendertracker/)?assets/[\w-]+\.(?:css|js|json|mp3))"', fresh, f.read_text()))
     print(f"{len(urls)} pages")
 
 
