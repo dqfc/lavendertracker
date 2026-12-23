@@ -32,7 +32,7 @@ jobs:
       - name: Install tools and libraries
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates curl file git g++ cmake ninja-build \
+          apt-get install -y --no-install-recommends ca-certificates curl file git g++ cmake ninja-build dpkg-dev \
             qtbase5-dev qt5-qmake libasound2-dev libpulse-dev libpipewire-0.3-dev fonts-dejavu-core
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,37 +64,68 @@ jobs:
           ./linuxdeploy-x86_64.AppImage --appdir AppDir --plugin qt --output appimage
           ls -l "$LDAI_OUTPUT"
 
+      - name: Make the package for Ubuntu and Debian
+        run: |
+          (cd build && cpack -G DEB)
+          mv build/lavendertracker_*.deb .
+          dpkg-deb --info lavendertracker_*.deb
+          dpkg-deb --contents lavendertracker_*.deb
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux
-          path: LavenderTracker-*.AppImage
+          path: |
+            LavenderTracker-*.AppImage
+            lavendertracker_*.deb
           if-no-files-found: error
           retention-days: 7
 
   try-linux:
-    name: Try on ${{ matrix.system }}
+    name: Try the ${{ matrix.package }} on ${{ matrix.system }}
     needs: linux
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
-        system: ['ubuntu:24.04', 'fedora:latest']
+        include:
+          - { package: AppImage, system: 'ubuntu:24.04' }
+          - { package: AppImage, system: 'fedora:latest' }
+          - { package: deb, system: 'ubuntu:22.04' }
+          - { package: deb, system: 'ubuntu:24.04' }
+          - { package: deb, system: 'ubuntu:26.04' }
+          - { package: deb, system: 'debian:12' }
+          - { package: deb, system: 'debian:13' }
     container: ${{ matrix.system }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
     steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux
+
       - name: Install what every desktop has
+        if: matrix.package == 'AppImage'
         run: |
           if command -v apt-get; then
             apt-get update
-            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends xvfb xdotool fonts-dejavu-core \
+            apt-get install -y --no-install-recommends xvfb xdotool fonts-dejavu-core \
               libgl1 libegl1 libfontconfig1 libfreetype6 libharfbuzz0b libfribidi0 libx11-6 libx11-xcb1 libxcb1
           else
             dnf install -y xorg-x11-server-Xvfb xdotool dejavu-sans-fonts mesa-libGL mesa-libEGL \
               fontconfig freetype harfbuzz fribidi libX11 libX11-xcb libxcb
           fi
+          chmod +x LavenderTracker-*.AppImage
+          ln -s "$PWD"/LavenderTracker-*.AppImage /usr/local/bin/lavendertracker
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: linux
+      - name: Install the package
+        if: matrix.package == 'deb'
+        run: |
+          apt-get update
+          # By itself first, to see that it names everything it needs to start.
+          apt-get install -y --no-install-recommends ./lavendertracker_*.deb
+          if ldd /usr/bin/lavendertracker | grep 'not found'; then exit 1; fi
+          apt-get install -y --no-install-recommends xvfb xdotool
 
       - name: Start it and wait for its window
         env:
@@ -102,11 +133,10 @@ jobs:
           SDL_AUDIODRIVER: dummy
           DISPLAY: ':9'
         run: |
-          chmod +x LavenderTracker-*.AppImage
           Xvfb :9 -screen 0 1366x768x24 &
           sleep 2
-          ./LavenderTracker-*.AppImage --version
-          ./LavenderTracker-*.AppImage &
+          lavendertracker --version
+          lavendertracker &
           app=$!
           for i in $(seq 30); do
             sleep 1
@@ -114,6 +144,12 @@ jobs:
             kill -0 $app || { echo "It ended by itself."; exit 1; }
           done
           echo "No window appeared."; exit 1
+
+      - name: Remove the package again
+        if: matrix.package == 'deb'
+        run: |
+          apt-get remove -y lavendertracker
+          if [ -e /usr/bin/lavendertracker ]; then echo "The program is still there."; exit 1; fi
 
   windows:
     name: Windows
@@ -219,6 +255,6 @@ jobs:
             echo "The tag is $GITHUB_REF_NAME, but CMakeLists.txt says $version."; exit 1
           fi
           sed "s/@VERSION@/$version/g" packaging/release-notes.md > notes.md
-          (cd files && sha256sum LavenderTracker-* | tee ../SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" files/LavenderTracker-* SHA256SUMS.txt \
+          (cd files && sha256sum * | tee ../SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" files/* SHA256SUMS.txt \
             --verify-tag --title "Lavender Tracker $version" --notes-file notes.md

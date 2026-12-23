@@ -9,7 +9,14 @@ A music tracker in the tradition of Impulse Tracker, Schism Tracker and OpenMPT,
 Ready-made versions for Windows and Linux are on the [releases page](https://github.com/dqfc/lavendertracker/releases).
 
 - **Windows 10 and 11:** download the `.zip` file, extract the whole folder and start `lavendertracker.exe`.
-- **Linux:** download the `.AppImage` file, make it executable and start it.
+- **Ubuntu, Debian, Linux Mint and similar:** download the `.deb` file and install it with the command below. It needs Ubuntu 22.04, Debian 12 or newer.
+- **Any other Linux:** download the `.AppImage` file, make it executable and start it.
+
+To install the `.deb` file, open a terminal in the folder you downloaded it to:
+
+```bash
+sudo apt install ./lavendertracker_*.deb
+```
 
 ## Build it yourself
 
@@ -41,6 +48,12 @@ To add it to your applications menu:
 
 ```bash
 sudo cmake --install build
+```
+
+Or make a `.deb` file of it:
+
+```bash
+cd build && cpack -G DEB
 ```
 
 ### Windows
@@ -136,4 +149,4 @@ Lavender Tracker is free software under the [MIT licence](LICENSE).
 
 The recorded sounds in `resources/sounds` were made by other people and are in the public domain (CC0). They come from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL), [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums). Thank you! The [full list](resources/sounds/CREDITS.md) names every file. All other sounds are computed by the program. You may use any of them in your music, also commercially, without asking or naming anyone.
 
-The downloads also contain Qt (LGPL 3) and SDL (zlib licence). Their terms are in the folder `licenses` of the Windows version, in `usr/share/doc/lavendertracker` inside the AppImage, and [here](packaging/licenses).
+The downloads also contain Qt (LGPL 3) and SDL (zlib licence). Their terms are in the folder `licenses` of the Windows version, in `usr/share/doc/lavendertracker` inside the AppImage, and [here](packaging/licenses). The `.deb` file uses the Qt of your system instead of bringing its own; its terms are in `/usr/share/doc/lavendertracker/copyright`.

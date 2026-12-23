@@ -5,7 +5,10 @@ A music tracker in the style of Impulse Tracker, Schism Tracker and OpenMPT, mad
 **Windows 10 (1809 or newer) and Windows 11, 64-bit:** `LavenderTracker-@VERSION@-windows-x64.zip`
 Extract the whole folder, then start `lavendertracker.exe` inside it. Nothing needs to be installed. The program is not signed, so Windows may warn you the first time: choose **More info**, then **Run anyway**.
 
-**Linux, 64-bit:** `LavenderTracker-@VERSION@-linux-x86_64.AppImage`
+**Ubuntu, Debian, Linux Mint and similar, 64-bit:** `lavendertracker_@VERSION@_amd64.deb`
+Open a terminal in the folder with the file and run `sudo apt install ./lavendertracker_@VERSION@_amd64.deb`. It then appears in your applications menu. It needs Ubuntu 22.04, Debian 12 or newer. To remove it, run `sudo apt remove lavendertracker`.
+
+**Any other Linux, 64-bit:** `LavenderTracker-@VERSION@-linux-x86_64.AppImage`
 Make the file executable (in its properties, or with `chmod +x`) and start it. It needs a system from 2022 or newer, such as Ubuntu 22.04.
 
 `SHA256SUMS.txt` lets you check that a download is complete.
@@ -17,6 +20,6 @@ Make the file executable (in its properties, or with `chmod +x`) and start it. I
 - Opens .it, .xm, .s3m and .mod. Saves .lavender and .it, and exports WAV
 - Shortcuts that follow a few simple rules, can all be changed, and include a classic tracker set
 
-It does not support plug-ins (VST) or MIDI. To load MP3, FLAC or OGG files as sounds, the free program [ffmpeg](https://ffmpeg.org) must be installed. WAV files always work.
+It does not support plug-ins (VST) or MIDI. To load MP3, FLAC or OGG files as sounds, the free program [ffmpeg](https://ffmpeg.org) must be installed; the `.deb` file brings it along. WAV files always work.
 
 Lavender Tracker is free software under the MIT licence. The recordings are in the public domain; `sounds.md` among the licence files says who made them.

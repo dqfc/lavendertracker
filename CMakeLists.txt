@@ -89,6 +89,7 @@ if(UNIX AND NOT APPLE)
   install(FILES packaging/lavendertracker.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
   install(FILES packaging/lavendertracker.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
   install(FILES packaging/lavendertracker.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/mime/packages)
+  include(packaging/deb.cmake)
 elseif(MSVC)
   # Puts the Visual C++ runtime next to the program, so that nothing else has to be installed.
   set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
