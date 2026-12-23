@@ -1,4 +1,7 @@
-Lavender Tracker is distributed together with these libraries:
+Lavender Tracker itself is free software under the MIT licence (LICENSE.txt).
+Its recorded sounds are in the public domain; sounds.md says who made them.
+
+It is distributed together with these libraries:
 
 Qt        https://www.qt.io
           Used under the GNU Lesser General Public License, version 3
