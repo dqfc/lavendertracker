@@ -177,7 +177,7 @@ jobs:
           if ($app.MainWindowTitle -notlike '*Lavender Tracker*') { throw "No window appeared." }
           "Its window opened: $($app.MainWindowTitle)"
           $strange = $app.Modules.FileName | Where-Object { $_ -notlike "$folder\*" -and $_ -notlike "$env:SystemRoot\*" }
-          $runtime = $app.Modules.FileName | Where-Object { $_ -match 'vcruntime|msvcp' }
+          $runtime = $app.Modules.FileName | Where-Object { $_ -match '\\(vcruntime|msvcp)[0-9]' }
           "Visual C++ runtime: $runtime"
           Stop-Process $app
           if ($strange) { throw "It uses files that are not in the package: $strange" }
