@@ -26,7 +26,8 @@ const std::vector<DemoSong> &demoSongs()
         {"tears-of-october.xm", "Tears of october", "Gammis", 11, 171, "Channel 6 has no notes. It only changes the speed, on every row, which makes the rhythm swing."},
         {"little-date.it", "Little Date", "Nobuyuki", 16, 117, "A new version of a song by the group Ribbon. The composer's own notes are below ours, on the Mixer page."},
         {"outrun-2000-rmx.xm", "Outrun 2000 rmx", "Reptile and Sky", 18, 184, "A remix of the music of a racing game. Read the names of its instruments from top to bottom: they are a letter to you."},
-        {"get-a-brian-morans.xm", "Get A Brian Morans", "FearofDark", 21, 262, "The longest song in this list. Every pattern is played only once."},
+        {"get-a-brian-morans.xm", "Get A Brian Morans", "FearofDark", 21, 262, "A long song that keeps changing: every pattern is played only once."},
+        {"marmelade-dream.it", "marmelade dream", "skybax", 36, 288, "The longest song in this list, with the most channels. Channels 1 to 3 build chords together, one note each."},
     };
     return list;
 }

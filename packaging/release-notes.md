@@ -1,9 +1,8 @@
 A music tracker in the style of Impulse Tracker, Schism Tracker and OpenMPT, made for people who have never used one. Everything is explained inside the program: take the guided tour, point at anything, or press F1 for the manual.
 
-## New in 1.0.2
+## New in 1.0.3
 
-- Ten more songs under **File, Open demo songs**, by Zabutom and Dubmood, d-zire, rez and kenet, HyoChan, Gammis, Nobuyuki, Reptile and Sky, FearofDark, and two musicians whose names we could not find out.
-- Some .xm files end before all the instruments they promise. They now open with what is there. Before, the program refused them.
+- One more song at the end of **File, Open demo songs**: "marmelade dream" by skybax. It is the longest one, and has the most channels.
 
 ## Download
 
@@ -21,7 +20,7 @@ Make the file executable (in its properties, or with `chmod +x`) and start it. I
 ## What it can do
 
 - Pattern editor, song order, sample editor, instrument page and mixer
-- 17 demo songs, a guided tour and a manual
+- 18 demo songs, a guided tour and a manual
 - A library of 72 ready-made sounds: drums, basses, chiptune waves, and recordings of a grand piano, strings, wind instruments, a drum kit and more. All are free to use in your music
 - Opens .it, .xm, .s3m and .mod. Saves .lavender and .it, and exports WAV
 - Shortcuts that follow a few simple rules, can all be changed, and include a classic tracker set

@@ -203,7 +203,7 @@ private slots:
 
     void demoSongsPlayCleanly()
     {
-        QCOMPARE(int(demoSongs().size()), 17);
+        QCOMPARE(int(demoSongs().size()), 18);
         QCOMPARE(int(demoSongs()[0].rights), int(DemoSong::Ours));
         for (const DemoSong &info : demoSongs()) {
             const auto s = std::make_shared<Song>(loadDemoSong(info));
