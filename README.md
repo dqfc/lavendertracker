@@ -27,6 +27,29 @@ The colours, the manual, the recording of the song, its explanations and the scr
 
 To look at it before pushing, run `python3 -m http.server` in this folder and open <http://localhost:8000>.
 
+## The package repository
+
+The folder `apt` is a repository for Ubuntu and Debian. Computers that use it get new versions with their system updates. GitHub adds Lavender Tracker to it with every release. To add another package, or one that you made yourself:
+
+```bash
+source/apt.py add some-program_1.0_amd64.deb
+```
+
+Then commit and push. `source/apt.py list` shows what is in it, and `source/apt.py remove some-program` takes something out. A few rules:
+
+- Every change needs a new version number, or computers will not notice it.
+- The three newest versions of each package are kept.
+- A package can have up to 100 MB, and the whole website about 1 GB.
+- Only add packages that you trust and may pass on. They are installed with full rights on every computer that asks for them.
+
+The tool needs the secret key that signs the repository, in `gpg`. GitHub has a copy, as the secret `APT_SIGNING_KEY`. **Keep a backup of it.** If it is lost, everybody has to set up the repository again:
+
+```bash
+gpg --armor --export-secret-keys "dqfc package repository" > apt-signing-key.asc
+```
+
+Do not put that file in a repository. Whoever has it can sign packages that those computers trust.
+
 ## The CSS framework
 
 `assets/widgets.css` makes ordinary HTML look like a Qt program in the Fusion style. It has no dependencies and can be used elsewhere together with `assets/theme.css`. Its class names are explained at the top of the file.
