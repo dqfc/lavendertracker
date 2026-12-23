@@ -1,5 +1,5 @@
 ; The installer for Windows. installer.cmake runs this and passes in:
-;   VERSION, ICON, OUTPUT   as they say
+;   VERSION, ICON, PICTURE, OUTPUT   as they say
 ;   FILES                   a pattern for all files of the program
 ;   REMOVE_LIST             a script that deletes exactly those files again
 ;
@@ -37,6 +37,7 @@ VIAddVersionKey LegalCopyright "MIT licence"
 
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${PICTURE}"
 !define MUI_ABORTWARNING
 !define MUI_COMPONENTSPAGE_SMALLDESC
 !define MUI_FINISHPAGE_TITLE "${NAME} is ready"

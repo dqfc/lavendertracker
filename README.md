@@ -6,17 +6,27 @@ A music tracker in the tradition of Impulse Tracker, Schism Tracker and OpenMPT,
 
 ## Download
 
-Ready-made versions for Windows and Linux are on the [releases page](https://github.com/dqfc/lavendertracker/releases).
+Ready-made versions for Windows and Linux are on [the website](https://dqfc.github.io/lavendertracker/#download), which also has the manual, and on the [releases page](https://github.com/dqfc/lavendertracker/releases).
 
-- **Windows 10 and 11:** download the `.zip` file, extract the whole folder and start `lavendertracker.exe`.
-- **Ubuntu, Debian, Linux Mint and similar:** download the `.deb` file and install it with the command below. It needs Ubuntu 22.04, Debian 12 or newer.
+- **Windows 10 and 11:** download the installer, which ends in `-setup.exe`, and start it. Or extract the whole `.zip` file and start `lavendertracker.exe`, which needs no installation.
+- **Ubuntu, Debian, Linux Mint and similar:** use the commands below. It needs Ubuntu 22.04, Debian 12 or newer.
 - **Any other Linux:** download the `.AppImage` file, make it executable and start it.
 
-To install the `.deb` file, open a terminal in the folder you downloaded it to:
+On Ubuntu and Debian, these commands add the package repository, so that new versions arrive with your system updates:
 
 ```bash
-sudo apt install ./lavendertracker_*.deb
+sudo wget -O /etc/apt/sources.list.d/dqfc.sources https://dqfc.github.io/lavendertracker/apt/dqfc.sources
 ```
+
+```bash
+sudo apt update
+```
+
+```bash
+sudo apt install lavendertracker
+```
+
+Without the repository, download the `.deb` file and run `sudo apt install ./lavendertracker_*.deb` in its folder.
 
 ## Build it yourself
 
@@ -69,6 +79,12 @@ cmake --build build --config Release
 ```
 
 To start the program outside of Qt Creator, run Qt's `windeployqt` on `build/Release/lavendertracker.exe` once. It puts the Qt files next to it.
+
+To make the installer, you need [NSIS](https://nsis.sourceforge.io). Give it the folder with the finished program, including the Qt files:
+
+```bash
+cmake -DFOLDER=LavenderTracker-1.0.0-windows-x64 -DVERSION=1.0.0 -P packaging/installer.cmake
+```
 
 ## New to trackers?
 
@@ -141,7 +157,7 @@ ctest --test-dir build --output-on-failure
 
 They also check the explanations: a control without help text, a manual page that mentions an unknown command, or two commands on the same key make them fail.
 
-GitHub builds and tests every push for Linux and Windows (`.github/workflows/build.yml`). To publish a release, change the version in `CMakeLists.txt` and the text in `packaging/release-notes.md`, then push a tag with the same number, such as `v1.0.0`.
+GitHub builds and tests every push for Linux and Windows (`.github/workflows/build.yml`). To publish a release, change the version in `CMakeLists.txt` and the text in `packaging/release-notes.md`, then push a tag with the same number, such as `v1.0.0`. GitHub also adds the new `.deb` file to the package repository. The website, with its own downloads, is on the `gh-pages` branch; its README explains how to rebuild it after a release.
 
 ## Licence
 

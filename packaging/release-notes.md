@@ -2,11 +2,11 @@ A music tracker in the style of Impulse Tracker, Schism Tracker and OpenMPT, mad
 
 ## Download
 
-**Windows 10 (1809 or newer) and Windows 11, 64-bit:** `LavenderTracker-@VERSION@-windows-x64.zip`
-Extract the whole folder, then start `lavendertracker.exe` inside it. Nothing needs to be installed. The program is not signed, so Windows may warn you the first time: choose **More info**, then **Run anyway**.
+**Windows 10 (1809 or newer) and Windows 11, 64-bit:** `LavenderTracker-@VERSION@-windows-x64-setup.exe`
+Start it and follow the installer. It does not need an administrator. It is not signed, so Windows may warn you first: choose **More info**, then **Run anyway**. To use the program without installing it, take `LavenderTracker-@VERSION@-windows-x64.zip` instead, extract the whole folder and start `lavendertracker.exe` inside it.
 
 **Ubuntu, Debian, Linux Mint and similar, 64-bit:** `lavendertracker_@VERSION@_amd64.deb`
-Open a terminal in the folder with the file and run `sudo apt install ./lavendertracker_@VERSION@_amd64.deb`. It then appears in your applications menu. It needs Ubuntu 22.04, Debian 12 or newer. To remove it, run `sudo apt remove lavendertracker`.
+Open a terminal in the folder with the file and run `sudo apt install ./lavendertracker_@VERSION@_amd64.deb`. It then appears in your applications menu. It needs Ubuntu 22.04, Debian 12 or newer. To remove it, run `sudo apt remove lavendertracker`. To get new versions with your system updates, [add the package repository](https://dqfc.github.io/lavendertracker/#download) instead.
 
 **Any other Linux, 64-bit:** `LavenderTracker-@VERSION@-linux-x86_64.AppImage`
 Make the file executable (in its properties, or with `chmod +x`) and start it. It needs a system from 2022 or newer, such as Ubuntu 22.04.
