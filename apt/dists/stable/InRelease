@@ -5,29 +5,29 @@ Origin: dqfc
 Label: dqfc
 Suite: stable
 Codename: stable
-Date: Wed, 23 Dec 2026 22:14:36 GMT
+Date: Wed, 23 Dec 2026 22:31:55 GMT
 Architectures: amd64 arm64
 Components: main
 Description: Lavender Tracker and friends
 Acquire-By-Hash: yes
 SHA256:
- 01caaf6bafa9a2dc11d69f904b099a9d545f533b6463d526460c11e5c09ba975 1928 main/binary-amd64/Packages
- 51294481be321de32b51337a1f86894e4a58573d2353be5901121fda1bddaa44 677 main/binary-amd64/Packages.gz
+ 09cd4ac69c1273845add09eec8e3a094ac75e110a9719cfbe62249393f35af98 2892 main/binary-amd64/Packages
+ 4922a0715319806114d9ec6558a86835c5a57deaa40c0626f7caeb716e8c5b14 754 main/binary-amd64/Packages.gz
  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0 main/binary-arm64/Packages
  f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec 20 main/binary-arm64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCAAdFiEEA41PGMwxO5g/STkq4OdSp7Ggr/kFAmssR8wACgkQ4OdSp7Gg
-r/nWog/9EhR0saRo2hTqZWLyLysv3WhTixPv5PXvVUXwtl9aCDJk7Jfh5gXWWyNm
-55ZCWq57iCPjvzhVOgwyisI3fAqMLuTtna/1TAkFXCZEcYtnh3UyAec9gb4J7PKX
-dtMSotoQ//ybpXBF2cTymdTF3U+Ap2QS/ggu8F/2vSlvx4zOt3PUMfgdg5zFmNSe
-V+vQtBTt70+aBurj2nNvkLMf8SJJ13Wm0HligJ8zihvA3MkhcVRe/fjCln3S9JnK
-+JCv3GGVqCoczxXFKyrBKxisgWP2kWGkP7dQM/S1WDKJ8dnZkHidPc398BwtCUph
-gvhHzuapnVCPXg7bLR+57ueBUbLTSq41JU7q+43J6mmqi/Dv1p6vrXCGzhj6oI3I
-oc372joa6VqjxW+0ZL7Oq75vWeCNLm02jVu81x5ZjZKav7Dru3TCrgl24lDdIqLI
-VeRSHNYZy8Aht5c9/MIXOvL/Q7XfUQfnOU1aw30dreeKeksvfIkDr2GvlXP25jSq
-hX9YBSrYoR/uCSkavHfdkhIKBEvoKpSiBJJkw30oFdFYRZpYKaqldkuEBHh6o5bt
-mZAnVzY3JSkAnS2uHTITN/QAiDxS87BsLnH//NCyBitWVfWTFly9g9G08oLxfHlV
-5h/kZiJNJJmJJvCR2Rq9ITeb4mZIRS+XwWInZZ7NkYiaiKj2WHs=
-=qTKn
+iQIzBAEBCAAdFiEEA41PGMwxO5g/STkq4OdSp7Ggr/kFAmssS9sACgkQ4OdSp7Gg
+r/nBYxAAoHyitVaJAx59OqnLPP8WOLpEg5jtgApmzq+mUvGBtoVFODgI9gWyLGRl
+AGu4nUxoujh1O0SOsPitmruw2qvHikvAOt3/OpF0EtZgfXjCX3o6k0wid+zdp+LA
+r0IijN+guXEl5hhv1wr/HCobq5rOe00WjN1pqQhXGGgxLSYM2NwDbUFLamWJA4ot
+4ZYzhv8UutOTn6d44v6JoC9IoWlhRuf0pqFZBG/Tzf9qeVC6/zk8mhCmgzpL+C6O
+wJEJ7Eb4Hh8/0W0PZo7Re6OlhwkKb/EMMJSzSUm/bou/KSkwQZhqky0QjevfdOSO
+x2JUBYRhnt/jzxwZ9NxGIM5/lKHung3EFfC8Vve3IM9XfnWEJG4DDPh+lO49btob
+tqgpbcUu30AEa0DpXDjHRD0vv42zHfVrpA8z8a+2RDFNvlCd2KWOm0ROZFYYeca5
+fjFkWiEA77HH3BSvC1H+ORXv00pziJ736iGLMK2d/S085ICMgP8LSo86t9CbuCZE
+vAXyTaSfVjzdy8l68zH1xb7TNMxKkYC5jrplVdxE0lJrlPce3Lq8BPAneWvnfmk3
+EzwRhhoYuLBViHhmiYomM0pl2XBnkm0JUQy2ZbjU9vFM0W4NUSZGJM0GFNP72Z+J
+0yInC2p8bWZNvZttUD3DbxDER3oqklfDXx+EHt5V5PHGXilDfmw=
+=deiF
 -----END PGP SIGNATURE-----

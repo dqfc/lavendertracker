@@ -13,6 +13,27 @@ Package: lavendertracker
 Priority: optional
 Recommends: libpulse0, ffmpeg
 Section: sound
+Version: 1.0.2
+Installed-Size: 15962
+Filename: pool/lavendertracker/lavendertracker_1.0.2_amd64.deb
+Size: 11965878
+SHA256: ed22e5c438ae1cea7db8954f6e759b705d14e8ed40d58d7235337ee0fba3b7d4
+
+Architecture: amd64
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 3.0), libqt5core5a (>= 5.15.1), libqt5gui5 (>= 5.14.1) | libqt5gui5-gles (>= 5.14.1), libqt5widgets5 (>= 5.14.1), libstdc++6 (>= 11)
+Description: music tracker that explains itself
+ Lavender Tracker is a music tracker in the style of Impulse Tracker, Schism
+ Tracker and OpenMPT, made for people who have never used one. You write music
+ by filling in a grid, one note at a time.
+ .
+ It comes with a guided tour, a manual, a library of ready-made sounds and
+ demo songs. It opens .it, .xm, .s3m and .mod files and exports WAV.
+Homepage: https://github.com/dqfc/lavendertracker
+Maintainer: dqfc <dqfc@users.noreply.github.com>
+Package: lavendertracker
+Priority: optional
+Recommends: libpulse0, ffmpeg
+Section: sound
 Version: 1.0.1
 Installed-Size: 15060
 Filename: pool/lavendertracker/lavendertracker_1.0.1_amd64.deb
