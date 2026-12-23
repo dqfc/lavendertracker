@@ -183,7 +183,7 @@ int EffectChooser::param() const
 void EffectChooser::updateCode()
 {
     const int speed = m_session->song().speed;
-    m_code->setText(QString("This is written as <b style=\"color:%1;font-family:monospace;font-size:20px;\">%2</b>").arg(Theme::current().effect.name(), effectCode(m_info->letter, param())));
+    m_code->setText(QString("This is written as <b style=\"color:%1;font-family:" + monoCss() + ";font-size:20px;\">%2</b>").arg(Theme::current().effect.name(), effectCode(m_info->letter, param())));
     m_meaning->setText(describeEffect(m_info->letter, param(), speed));
 }
 

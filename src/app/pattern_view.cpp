@@ -9,7 +9,6 @@
 
 #include <QApplication>
 #include <QClipboard>
-#include <QFontDatabase>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
@@ -30,7 +29,7 @@ PatternView::PatternView(Session *session, Commands *commands, QWidget *parent)
     setFrameShape(QFrame::NoFrame);
     viewport()->setMouseTracking(true);
     setAttribute(Qt::WA_InputMethodEnabled, false);
-    m_font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    m_font = monoFont();
     m_font.setPointSize(QSettings().value("patternFontSize", kDefaultFontSize).toInt());
     updateMetrics();
 

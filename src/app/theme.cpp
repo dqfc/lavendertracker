@@ -1,5 +1,6 @@
 #include "theme.h"
 
+#include <QFontDatabase>
 #include <QApplication>
 #include <QIconEngine>
 #include <QPainter>
@@ -310,6 +311,20 @@ private:
 };
 
 QIcon makeIcon(const QString &name, bool onAccent) { return QIcon(new ThemeIcon(name, onAccent)); }
+
+#ifdef Q_OS_WIN
+// Windows does not know the name "monospace". Consolas is part of it.
+QString monoCss() { return "Consolas,'Courier New',monospace"; }
+QFont monoFont()
+{
+    QFont f("Consolas");
+    f.setStyleHint(QFont::Monospace);
+    return f;
+}
+#else
+QString monoCss() { return "monospace"; }
+QFont monoFont() { return QFontDatabase::systemFont(QFontDatabase::FixedFont); }
+#endif
 
 QIcon appIcon()
 {

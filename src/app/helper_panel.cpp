@@ -126,7 +126,7 @@ void HelperPanel::showCell()
         }
     } else {
         const auto part = [&](const QColor &color, const QString &code, const QString &title, const QString &text, bool active) {
-            html += QString("<p style=\"margin-top:6px;margin-bottom:0;\"><span style=\"font-family:monospace;\">%1</span>&nbsp; %2<br>%3</p>")
+            html += QString("<p style=\"margin-top:6px;margin-bottom:0;\"><span style=\"font-family:" + monoCss() + ";\">%1</span>&nbsp; %2<br>%3</p>")
                         .arg(span(color, code.toHtmlEscaped(), true), active ? "<b>" + title + "</b>" : span(t.dim, title), text.toHtmlEscaped());
         };
         const Field f = m_view->field();

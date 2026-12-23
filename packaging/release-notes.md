@@ -1,0 +1,20 @@
+A music tracker in the style of Impulse Tracker, Schism Tracker and OpenMPT, made for people who have never used one. Everything is explained inside the program: take the guided tour, point at anything, or press F1 for the manual.
+
+## Download
+
+**Windows 10 (1809 or newer) and Windows 11, 64-bit:** `LavenderTracker-@VERSION@-windows-x64.zip`
+Extract the whole folder, then start `lavendertracker.exe` inside it. Nothing needs to be installed. The program is not signed, so Windows may warn you the first time: choose **More info**, then **Run anyway**.
+
+**Linux, 64-bit:** `LavenderTracker-@VERSION@-linux-x86_64.AppImage`
+Make the file executable (in its properties, or with `chmod +x`) and start it. It needs a system from 2022 or newer, such as Ubuntu 22.04.
+
+`SHA256SUMS.txt` lets you check that a download is complete.
+
+## What it can do
+
+- Pattern editor, song order, sample editor, instrument page and mixer
+- A library of ready-made sounds and a demo song
+- Opens .it, .xm, .s3m and .mod. Saves .lavender and .it, and exports WAV
+- Shortcuts that follow a few simple rules, can all be changed, and include a classic tracker set
+
+It does not support plug-ins (VST) or MIDI.

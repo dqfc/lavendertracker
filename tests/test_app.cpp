@@ -68,7 +68,7 @@ class TestApp : public QObject {
 private slots:
     void initTestCase()
     {
-        QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, m_dir.path());
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, m_dir.path());
         qputenv("XDG_DATA_HOME", m_dir.path().toUtf8());
         Theme::apply(true);
     }
@@ -370,6 +370,7 @@ int main(int argc, char **argv)
     QApplication app(argc, argv);
     QApplication::setOrganizationName("LavenderTrackerTest");
     QApplication::setApplicationName("LavenderTrackerTest");
+    QSettings::setDefaultFormat(QSettings::IniFormat);     // a file, also on Windows
     TestApp t;
     return QTest::qExec(&t, argc, argv);
 }

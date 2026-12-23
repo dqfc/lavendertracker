@@ -4,9 +4,18 @@ A music tracker in the tradition of Impulse Tracker, Schism Tracker and OpenMPT,
 
 ![The pattern editor playing the demo song](docs/pattern.png)
 
-## Build and run
+## Download
+
+Ready-made versions for Windows and Linux are on the [releases page](https://github.com/dqfc/lavendertracker/releases).
+
+- **Windows 10 and 11:** download the `.zip` file, extract the whole folder and start `lavendertracker.exe`.
+- **Linux:** download the `.AppImage` file, make it executable and start it.
+
+## Build it yourself
 
 You need a C++17 compiler, CMake 3.16 or newer, Qt (5.15 or 6) and SDL2.
+
+### Linux
 
 On Ubuntu or Debian:
 
@@ -33,6 +42,20 @@ To add it to your applications menu:
 ```bash
 sudo cmake --install build
 ```
+
+### Windows
+
+You need Visual Studio 2022 with the C++ tools, and Qt 6 for MSVC. SDL2 is downloaded and built in by the first command. Change the path to where your Qt is:
+
+```bash
+cmake -B build -A x64 -DLAVENDER_FETCH_SDL=ON -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/msvc2022_64
+```
+
+```bash
+cmake --build build --config Release
+```
+
+To start the program outside of Qt Creator, run Qt's `windeployqt` on `build/Release/lavendertracker.exe` once. It puts the Qt files next to it.
 
 ## New to trackers?
 
@@ -102,3 +125,5 @@ ctest --test-dir build --output-on-failure
 ```
 
 They also check the explanations: a control without help text, a manual page that mentions an unknown command, or two commands on the same key make them fail.
+
+GitHub builds and tests every push for Linux and Windows (`.github/workflows/build.yml`). To publish a release, change the version in `CMakeLists.txt` and the text in `packaging/release-notes.md`, then push a tag with the same number, such as `v1.0.0`.

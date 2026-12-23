@@ -1,0 +1,220 @@
+# Builds and tests the program for Linux and Windows on every push. Pushing a
+# version tag such as v1.0.0 also publishes the results as a release.
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    # Built on an old system on purpose: the result runs there and on anything newer.
+    container: ubuntu:22.04
+    timeout-minutes: 30
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install tools and libraries
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl file git g++ cmake ninja-build \
+            qtbase5-dev qt5-qmake libasound2-dev libpulse-dev libpipewire-0.3-dev fonts-dejavu-core
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build
+        run: |
+          cmake -B build -G Ninja -DLAVENDER_FETCH_SDL=ON -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Make the AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          QMAKE: /usr/bin/qmake
+        run: |
+          version=$(sed -n 's/^project(.*VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          DESTDIR=$PWD/AppDir cmake --install build
+          install -Dm644 -t AppDir/usr/share/doc/lavendertracker packaging/licenses/*
+          get() { curl -fsSL --retry 3 -o "$1" "https://github.com/linuxdeploy/$2/releases/download/$3/$1"; chmod +x "$1"; }
+          get linuxdeploy-x86_64.AppImage linuxdeploy 1-alpha-20251107-1
+          get linuxdeploy-plugin-qt-x86_64.AppImage linuxdeploy-plugin-qt 1-alpha-20250213-1
+          sha256sum linuxdeploy*.AppImage
+          echo "c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d  linuxdeploy-x86_64.AppImage" | sha256sum -c
+          export LDAI_OUTPUT=LavenderTracker-$version-linux-x86_64.AppImage LINUXDEPLOY_OUTPUT_VERSION=$version
+          ./linuxdeploy-x86_64.AppImage --appdir AppDir --plugin qt --output appimage
+          ls -l "$LDAI_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux
+          path: LavenderTracker-*.AppImage
+          if-no-files-found: error
+          retention-days: 7
+
+  try-linux:
+    name: Try on ${{ matrix.system }}
+    needs: linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        system: ['ubuntu:24.04', 'fedora:latest']
+    container: ${{ matrix.system }}
+    steps:
+      - name: Install what every desktop has
+        run: |
+          if command -v apt-get; then
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends xvfb xdotool fonts-dejavu-core \
+              libgl1 libegl1 libfontconfig1 libfreetype6 libharfbuzz0b libfribidi0 libx11-6 libx11-xcb1 libxcb1
+          else
+            dnf install -y xorg-x11-server-Xvfb xdotool dejavu-sans-fonts mesa-libGL mesa-libEGL \
+              fontconfig freetype harfbuzz fribidi libX11 libX11-xcb libxcb
+          fi
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux
+
+      - name: Start it and wait for its window
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          SDL_AUDIODRIVER: dummy
+          DISPLAY: ':9'
+        run: |
+          chmod +x LavenderTracker-*.AppImage
+          Xvfb :9 -screen 0 1366x768x24 &
+          sleep 2
+          ./LavenderTracker-*.AppImage --version
+          ./LavenderTracker-*.AppImage &
+          app=$!
+          for i in $(seq 30); do
+            sleep 1
+            if xdotool search --name 'Welcome to Lavender Tracker'; then echo "Its window opened."; exit 0; fi
+            kill -0 $app || { echo "It ended by itself."; exit 1; }
+          done
+          echo "No window appeared."; exit 1
+
+  windows:
+    name: Windows
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      QT_VERSION: 6.8.3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Remember Qt between builds
+        id: qt
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: qt
+          key: qt-${{ env.QT_VERSION }}-msvc2022
+
+      - name: Download Qt
+        if: steps.qt.outputs.cache-hit != 'true'
+        run: |
+          python -m pip install --quiet aqtinstall==3.3.0
+          python -m aqt install-qt windows desktop $QT_VERSION win64_msvc2022_64 --archives qtbase --outputdir qt
+
+      - name: Build
+        run: |
+          cmake -B build -A x64 -DLAVENDER_FETCH_SDL=ON -DCMAKE_INSTALL_BINDIR=. \
+            -DCMAKE_PREFIX_PATH="$(cygpath -m "$PWD/qt/$QT_VERSION/msvc2022_64")"
+          cmake --build build --config Release --parallel
+
+      - name: Test
+        run: |
+          export PATH="$PWD/qt/$QT_VERSION/msvc2022_64/bin:$PATH"
+          ctest --test-dir build -C Release --output-on-failure
+
+      - name: Make the zip file
+        run: |
+          version=$(sed -n 's/^project(.*VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          name=LavenderTracker-$version-windows-x64
+          cmake --install build --config Release --prefix "$name"
+          qt/$QT_VERSION/msvc2022_64/bin/windeployqt.exe --release --no-translations --no-opengl-sw \
+            --no-system-d3d-compiler --no-compiler-runtime "$name/lavendertracker.exe"
+          mkdir "$name/licenses"
+          cp packaging/licenses/* "$name/licenses"
+          find "$name" -type f
+          7z a -bso0 "$name.zip" "$name"
+          ls -l "$name.zip"
+
+      - name: Start it as it will be downloaded
+        shell: pwsh
+        env:
+          SDL_AUDIODRIVER: dummy
+        run: |
+          Expand-Archive LavenderTracker-*.zip $env:RUNNER_TEMP\try
+          $folder = (Get-Item $env:RUNNER_TEMP\try\*).FullName
+          # Nothing from the build may be found by accident.
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $app = Start-Process $folder\lavendertracker.exe -PassThru
+          for ($i = 0; $i -lt 30 -and -not $app.MainWindowTitle; $i++) {
+            Start-Sleep 1
+            if ($app.HasExited) { throw "It ended by itself with code $($app.ExitCode)." }
+            $app.Refresh()
+          }
+          if ($app.MainWindowTitle -notlike '*Lavender Tracker*') { throw "No window appeared." }
+          "Its window opened: $($app.MainWindowTitle)"
+          $strange = $app.Modules.FileName | Where-Object { $_ -notlike "$folder\*" -and $_ -notlike "$env:SystemRoot\*" }
+          $runtime = $app.Modules.FileName | Where-Object { $_ -match 'vcruntime|msvcp' }
+          "Visual C++ runtime: $runtime"
+          Stop-Process $app
+          if ($strange) { throw "It uses files that are not in the package: $strange" }
+          if ($runtime | Where-Object { $_ -notlike "$folder\*" }) { throw "The Visual C++ runtime is missing from the package." }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: LavenderTracker-*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, try-linux, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: files
+          merge-multiple: true
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^project(.*VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "The tag is $GITHUB_REF_NAME, but CMakeLists.txt says $version."; exit 1
+          fi
+          sed "s/@VERSION@/$version/g" packaging/release-notes.md > notes.md
+          (cd files && sha256sum LavenderTracker-* | tee ../SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" files/LavenderTracker-* SHA256SUMS.txt \
+            --verify-tag --title "Lavender Tracker $version" --notes-file notes.md

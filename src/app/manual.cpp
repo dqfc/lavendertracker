@@ -183,7 +183,7 @@ static QString inlineHtml(const QString &text)
         code << m.captured(1);
     }
     const auto color = [&](const char *tag, const QColor &c) {
-        s.replace(QRegularExpression(QString("\\{%1:([^}]+)\\}").arg(tag)), QString("<span style=\"color:%1;font-family:monospace;font-weight:bold;\">\\1</span>").arg(c.name()));
+        s.replace(QRegularExpression(QString("\\{%1:([^}]+)\\}").arg(tag)), QString("<span style=\"color:%1;font-family:" + monoCss() + ";font-weight:bold;\">\\1</span>").arg(c.name()));
     };
     color("note", t.note);
     color("ins", t.instrument);
@@ -271,7 +271,7 @@ static QString styleSheet()
 {
     const Theme &t = Theme::current();
     return QString("body { color: %1; } a { color: %2; } h1 { color: %2; font-size: 22px; } h2 { color: %2; font-size: 17px; margin-top: 22px; } "
-                   "h3 { font-size: 15px; margin-top: 16px; } code { color: %5; font-family: monospace; } pre { font-family: monospace; } p, li { line-height: 130%; } "
+                   "h3 { font-size: 15px; margin-top: 16px; } code { color: %5; font-family: " + monoCss() + "; } pre { font-family: " + monoCss() + "; } p, li { line-height: 130%; } "
                    "table.code { background: %3; } table.tip { background: %3; } table.data th { background: %3; color: %4; } table.data td { border-bottom: 1px solid %6; }")
         .arg(t.text.name(), t.accent.name(), t.raised.name(), t.text.name(), t.effect.name(), t.line.name());
 }

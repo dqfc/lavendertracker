@@ -2,6 +2,7 @@
 #pragma once
 
 #include <QColor>
+#include <QFont>
 #include <QIcon>
 #include <QString>
 
@@ -19,6 +20,11 @@ struct Theme {
     // A stable, pleasant colour for a numbered thing (pattern, instrument).
     static QColor chip(int number);
 };
+
+// A typeface in which all characters are equally wide, as grids need: the CSS
+// names for explanations, and the font for painting.
+QString monoCss();
+QFont monoFont();
 
 // Icons are drawn in code so that they stay sharp and match the theme.
 QIcon appIcon();
