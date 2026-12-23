@@ -17,7 +17,9 @@ class QLineEdit;
 class QListWidget;
 class QPushButton;
 class QSpinBox;
+class QTimer;
 class QTreeWidget;
+struct DemoSong;
 
 // "Find anything" (Ctrl+F): type a few letters to find commands, effects,
 // sounds and manual pages.
@@ -100,6 +102,26 @@ public:
 
 private:
     QSpinBox *m_rows, *m_percent;
+};
+
+// A list of finished songs. Accepted means: open chosen().
+class DemoSongsDialog : public QDialog {
+    Q_OBJECT
+public:
+    explicit DemoSongsDialog(Session *session, QWidget *parent = nullptr);
+    const DemoSong &chosen() const;
+
+protected:
+    void done(int r) override;
+
+private:
+    void select();
+    void listen(bool on);
+    Session *m_session;
+    QTreeWidget *m_list;
+    QLabel *m_about;
+    QPushButton *m_listen;
+    QTimer *m_watch;                           // notices when the song is over
 };
 
 class WelcomeDialog : public QDialog {

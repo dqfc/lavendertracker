@@ -39,4 +39,4 @@ Tempo and beats are explained in [Tempo, speed and beats](timing).
 
 ## About this song
 
-The title and your notes are saved with the song. The notes of the demo song tell you what to look at in it.
+The title and your notes are saved with the song. The notes of a demo song tell you what to look at in it.

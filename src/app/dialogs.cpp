@@ -1,5 +1,6 @@
 #include "dialogs.h"
 
+#include "../io/demo_songs.h"
 #include "../io/files.h"
 #include "commands.h"
 #include "help.h"
@@ -15,6 +16,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
+#include <QHeaderView>
 #include <QKeyEvent>
 #include <QKeySequenceEdit>
 #include <QLabel>
@@ -24,6 +26,8 @@
 #include <QProgressDialog>
 #include <QPushButton>
 #include <QSettings>
+#include <QShortcut>
+#include <QTimer>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 #include <algorithm>
@@ -423,6 +427,90 @@ EchoDialog::EchoDialog(QWidget *parent) : QDialog(parent)
 int EchoDialog::rows() const { return m_rows->value(); }
 int EchoDialog::percent() const { return m_percent->value(); }
 
+// ============================================================= demo songs ===
+
+DemoSongsDialog::DemoSongsDialog(Session *session, QWidget *parent) : QDialog(parent), m_session(session)
+{
+    setWindowTitle("Demo songs");
+    resize(600, 400);
+    auto *box = new QVBoxLayout(this);
+    box->addWidget(wrapped("Finished songs to listen to and take apart. Double-click one to open it.", this));
+    m_list = new QTreeWidget(this);
+    m_list->setHeaderLabels({"Song", "By", "Channels", "Length"});
+    m_list->setRootIsDecorated(false);
+    m_list->setAllColumnsShowFocus(true);
+    m_list->setUniformRowHeights(true);
+    for (const DemoSong &d : demoSongs()) {
+        auto *it = new QTreeWidgetItem(m_list, {d.title, d.composer, QString::number(d.channels), QString("%1:%2").arg(d.seconds / 60).arg(d.seconds % 60, 2, 10, QChar('0'))});
+        it->setSizeHint(0, {0, fontMetrics().height() + 8});
+        for (int column : {2, 3}) it->setTextAlignment(column, int(Qt::AlignRight | Qt::AlignVCenter));
+        for (int column : {1, 2, 3}) it->setForeground(column, Theme::current().dim);
+    }
+    for (int column : {2, 3}) m_list->headerItem()->setTextAlignment(column, int(Qt::AlignRight | Qt::AlignVCenter));
+    m_list->header()->setStretchLastSection(false);
+    m_list->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    m_list->header()->setSectionResizeMode(0, QHeaderView::Stretch);
+    m_list->header()->setSectionsClickable(false);
+    box->addWidget(m_list, 1);
+    m_about = wrapped({}, this);
+    m_about->setMinimumHeight(m_about->fontMetrics().height() * 3);
+    m_about->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    box->addWidget(m_about);
+    auto *buttons = new QDialogButtonBox(this);
+    m_listen = buttons->addButton("Listen", QDialogButtonBox::ActionRole);
+    m_listen->setCheckable(true);
+    m_listen->setAutoDefault(false);
+    auto *open = buttons->addButton("Open this song", QDialogButtonBox::AcceptRole);
+    open->setIcon(makeIcon("open"));
+    open->setDefault(true);
+    buttons->addButton(QDialogButtonBox::Cancel);
+    box->addWidget(buttons);
+    Help::describe(m_list, "Demo songs", "Finished songs that come with the program. Press Space to listen to the selected one, and Enter to open it.", {}, "files");
+    Help::describe(m_listen, "Listen", "Plays the selected song. The song you are working on stays open.", {}, "files");
+    Help::describe(open, "Open this song", "Opens the song, so that you can look inside and change it. You are asked first if there is anything unsaved.", {}, "files");
+
+    m_watch = new QTimer(this);
+    m_watch->setInterval(150);
+    connect(m_watch, &QTimer::timeout, this, [this] { if (!m_session->isPlayingExample()) listen(false); });
+    connect(m_listen, &QPushButton::clicked, this, &DemoSongsDialog::listen);
+    auto *space = new QShortcut(QKeySequence(Qt::Key_Space), m_list);
+    space->setContext(Qt::WidgetShortcut);
+    connect(space, &QShortcut::activated, m_listen, &QPushButton::click);
+    connect(m_list, &QTreeWidget::currentItemChanged, this, &DemoSongsDialog::select);
+    connect(m_list, &QTreeWidget::itemDoubleClicked, this, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    listen(false);
+    m_list->setCurrentItem(m_list->topLevelItem(0));
+    m_list->setFocus();
+}
+
+const DemoSong &DemoSongsDialog::chosen() const { return demoSongs()[size_t(std::max(0, m_list->indexOfTopLevelItem(m_list->currentItem())))]; }
+
+void DemoSongsDialog::select()
+{
+    const DemoSong &d = chosen();
+    m_about->setText(d.ours ? QString(d.about) : QString("%1<br>%2").arg(QString(d.about).toHtmlEscaped(),
+                     span(Theme::current().dim, QString("This song belongs to %1. Learn from it, but ask before you use it in something of your own.").arg(d.composer))));
+    if (m_listen->isChecked()) listen(true);   // go on with the new one
+}
+
+void DemoSongsDialog::listen(bool on)
+{
+    if (on) m_session->playExample(std::make_shared<Song>(loadDemoSong(chosen())), true);
+    else m_session->endExample();
+    on ? m_watch->start() : m_watch->stop();
+    m_listen->setChecked(on);
+    m_listen->setText(on ? "Stop" : "Listen");
+    m_listen->setIcon(makeIcon(on ? "stop" : "play-song"));
+}
+
+void DemoSongsDialog::done(int r)
+{
+    listen(false);
+    QDialog::done(r);
+}
+
 // ================================================================ welcome ===
 
 WelcomeDialog::WelcomeDialog(QWidget *parent) : QDialog(parent)
@@ -460,7 +548,7 @@ WelcomeDialog::WelcomeDialog(QWidget *parent) : QDialog(parent)
         box->addWidget(b);
     };
     option("Take the guided tour", "Build your first beat in about five minutes. Best if trackers are new to you.", Tour, true);
-    option("Open the demo song", "Listen to a finished song and look at how it was made.", Demo, false);
+    option("Open a demo song", "Listen to finished songs and look at how they were made.", Demo, false);
     option("Start with an empty song", "Jump straight in.", Empty, false);
     option("I already know trackers", "Empty song with keys similar to Impulse Tracker and Schism Tracker.", Classic, false);
     auto *again = new QCheckBox("Show this window at the start", this);

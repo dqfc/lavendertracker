@@ -59,8 +59,8 @@ public:
     bool openFile(const QString &path);
     void openManual(const QString &page);
     void startTour();
-    void openDemo();
-    void openDemo(const DemoSong &info);         // one by another musician
+    void openDemoSongs();                      // shows the list
+    void openDemoSong(const DemoSong &info);
 
     Session *session() const { return m_session; }
     Commands *commands() const { return m_commands; }

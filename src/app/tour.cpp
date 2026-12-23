@@ -136,7 +136,7 @@ void MainWindow::buildTutorial()
          [this] { return !m_session->path().isEmpty() && !m_session->isModified(); }, button("save")},
         {"That's it!",
          "<p>You now know everything you need to make a song. What next?</p>"
-         "<ul><li>Open the <b>demo song</b> from the File menu and look at how it is made. Below it are songs by other musicians.</li>"
+         "<ul><li>Choose <b>Open demo songs</b> in the File menu and look at how the songs there are made.</li>"
          "<li>Press " + key("manual") + " for the manual. The page <b>Recipes</b> has ready-made ideas.</li>"
          "<li>Press " + key("find") + " and type what you want to do whenever you cannot find something.</li></ul>",
          {}, {}},

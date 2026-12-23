@@ -247,15 +247,21 @@ PlayPosition Session::position()
     return pos;
 }
 
-void Session::playExample(const SongPtr &example)
+void Session::playExample(const SongPtr &example, bool wholeSong)
 {
     m_example = true;
     m_audio.with([&](Player &p) {
         p.stop();
         p.setSong(example);
-        p.playPattern(0, 0, 0, false);
+        if (wholeSong) p.playSong();
+        else p.playPattern(0, 0, 0, false);
     });
     emit transportChanged();
+}
+
+bool Session::isPlayingExample()
+{
+    return m_example && m_audio.with([](Player &p) { return p.isPlaying(); });
 }
 
 void Session::endExample()

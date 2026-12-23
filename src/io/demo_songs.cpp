@@ -1,5 +1,6 @@
 #include "demo_songs.h"
 
+#include "../core/demo_song.h"
 #include "files.h"
 
 #include <QFile>
@@ -9,10 +10,11 @@ static void openResources() { Q_INIT_RESOURCE(songs); }
 const std::vector<DemoSong> &demoSongs()
 {
     static const std::vector<DemoSong> list = {
+        {"lavender-fields", "Lavender Fields", "Lavender Tracker", 10, 71, "The best one to start with. Its notes, on the Mixer page, tell you what to look at.", true},
         {"knas", "knas", "zaiko of torment", 4, 92, "Shows how full a song can sound with only 4 channels."},
         {"black-squadron", "Black Squadron", "dalezy", 8, 31, "A short tune that goes round and round, made of tiny sounds."},
         {"caramel-condition", "caramel condition", "ko0x", 32, 181, "A long song with many layers. Scroll sideways to see all of its channels."},
-        {"reloaded-keygen-1", "Reloaded Keygen #1", "LHS", 4, 51, "A good one to start with: 4 channels and only 5 patterns."},
+        {"reloaded-keygen-1", "Reloaded Keygen #1", "LHS", 4, 51, "Easy to follow: 4 channels and only 5 patterns, each played twice."},
         {"unreeeal-superhero-3", "unreeeal superhero 3", "rez and kenet", 10, 128, "Some channels repeat another one three rows later. That is how trackers make an echo."},
     };
     return list;
@@ -20,6 +22,7 @@ const std::vector<DemoSong> &demoSongs()
 
 Song loadDemoSong(const DemoSong &info)
 {
+    if (info.ours) return makeDemoSong();
     static const bool once = (openResources(), true);
     Q_UNUSED(once);
     QFile f(QString(":/songs/%1.xm").arg(info.id));

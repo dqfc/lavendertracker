@@ -95,7 +95,7 @@ Start the program and choose **Take the guided tour**. It builds a first beat wi
 - **Enter** in the pattern opens a list of all effects, with explanations, sliders and a Listen button. Nobody has to learn hexadecimal codes.
 - **F1** opens the manual: 20 pages, from "What is a tracker?" to recipes and a glossary.
 - **Ctrl+F** finds commands, effects, sounds and manual pages by what you type.
-- **File, Open the demo song** shows a finished song with notes on how it was made. **Songs by other musicians**, below it, has five more to take apart.
+- **File, Open demo songs** lists six finished songs to listen to and take apart. The first has notes on how it was made.
 
 ## Keys
 
@@ -140,7 +140,7 @@ It does not support plug-ins (VST), MIDI, or saving as .xm, .s3m or .mod. In old
 | `src/app` | The window |
 | `resources/manual` | The manual, one Markdown file per page |
 | `resources/sounds` | The recorded sounds, and [where they come from](resources/sounds/CREDITS.md) |
-| `resources/songs` | Songs by other musicians, and [who made them](resources/songs/CREDITS.md) |
+| `resources/songs` | Demo songs by other musicians, and [who made them](resources/songs/CREDITS.md) |
 | `tools/prepare_sounds.py` | Makes those from the original recordings; only needed to change them |
 | `tests` | Tests of the engine and the window |
 

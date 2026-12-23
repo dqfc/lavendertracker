@@ -29,6 +29,8 @@
 #include <QSettings>
 #include <QTabWidget>
 #include <QTemporaryDir>
+#include <QTimer>
+#include <QTreeWidget>
 #include <QtTest>
 
 // Controls without an explanation of their own or of something around them.
@@ -63,7 +65,7 @@ class TestApp : public QObject {
 
     const Cell &cell(int row, int ch) { return s->song().pattern(s->pattern())->at(row, ch); }
     void key(int k, Qt::KeyboardModifiers m = Qt::NoModifier) { QTest::keyClick(v, Qt::Key(k), m); }
-    void run(const QString &id) { c->action(id)->trigger(); }
+    void run(const char *id) { c->action(id)->trigger(); }
     void addSound(const Instrument &ins) { m_window->findChild<InstrumentPanel *>()->addInstrument(ins); }
 
 private slots:
@@ -106,6 +108,7 @@ private slots:
         dialog(new ExportDialog(s, m_window.get()));
         dialog(new EchoDialog(m_window.get()));
         dialog(new SoundLibraryDialog(s, m_window.get()));
+        dialog(new DemoSongsDialog(s, m_window.get()));
         dialog(new ManualWindow(c, m_window.get()));
         dialog(new FinderDialog({}, m_window.get()));
         QVERIFY2(missing.isEmpty(), qPrintable("\n" + missing.join('\n')));
@@ -292,12 +295,56 @@ private slots:
         run("stop");
     }
 
-    void songsByOthers()
+    void demoSongsWindow()
     {
+        s->edit("test", ChangedSettings, [](Song &x) { x.title = "My own"; });
+        const SongPtr mine = s->songPtr();
+        {
+            DemoSongsDialog d(s, m_window.get());
+            d.setModal(true);                  // as exec() does
+            d.show();
+            d.activateWindow();
+            auto *list = d.findChild<QTreeWidget *>();
+            QTRY_VERIFY(list->hasFocus());     // ready for the keyboard at once
+            QCOMPARE(list->topLevelItemCount(), int(demoSongs().size()));
+            auto *listen = [&] { for (auto *b : d.findChildren<QPushButton *>()) if (b->text() == "Listen") return b; return static_cast<QPushButton *>(nullptr); }();
+            QVERIFY(listen);
+            // Listening borrows the player and leaves the open song alone.
+            QTest::keyClick(list, Qt::Key_Space);
+            QVERIFY(s->isPlayingExample());
+            QCOMPARE(listen->text(), QString("Stop"));
+            list->setCurrentItem(list->topLevelItem(2));
+            QVERIFY(s->isPlayingExample());
+            QCOMPARE(QString(d.chosen().id), QString("black-squadron"));
+            QCOMPARE(s->position().mode, PlayMode::Stopped);
+            QTest::mouseClick(listen, Qt::LeftButton);
+            QVERIFY(!s->isPlayingExample());
+            QTest::mouseClick(listen, Qt::LeftButton);
+            QVERIFY(s->isPlayingExample());
+            // When the song is over, the button offers to play it again.
+            s->audio().with([](Player &p) { p.stop(); });
+            QTRY_COMPARE(listen->text(), QString("Listen"));
+            QTest::mouseClick(listen, Qt::LeftButton);
+            QVERIFY(s->isPlayingExample());
+            d.reject();
+            QVERIFY(!s->isPlayingExample());
+            QCOMPARE(s->songPtr(), mine);
+        }
+        // From the menu: choose the last one and press Enter.
+        s->markSaved({});
+        QTimer::singleShot(0, this, [] {
+            auto *d = qobject_cast<DemoSongsDialog *>(QApplication::activeModalWidget());
+            if (!d) return;
+            auto *list = d->findChild<QTreeWidget *>();
+            list->setCurrentItem(list->topLevelItem(list->topLevelItemCount() - 1));
+            QTest::keyClick(list, Qt::Key_Return);
+            if (d->isVisible()) d->reject();
+        });
+        run("demo");
+        QCOMPARE(s->song().title, QString(demoSongs().back().title));
         for (const DemoSong &d : demoSongs()) {
-            run(QString("demo-%1").arg(d.id));
+            m_window->openDemoSong(d);
             QCOMPARE(s->song().title, QString(d.title));
-            QVERIFY(m_window->windowTitle().contains(d.title));
             QVERIFY(!s->isModified() && s->path().isEmpty());
         }
     }

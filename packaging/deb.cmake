@@ -30,8 +30,8 @@ Lavender Tracker is a music tracker in the style of Impulse Tracker, Schism
 Tracker and OpenMPT, made for people who have never used one. You write music
 by filling in a grid, one note at a time.
 .
-It comes with a guided tour, a manual, a library of ready-made sounds and a
-demo song. It opens .it, .xm, .s3m and .mod files and exports WAV.")
+It comes with a guided tour, a manual, a library of ready-made sounds and
+demo songs. It opens .it, .xm, .s3m and .mod files and exports WAV.")
 
 # The libraries it is linked to are found by dpkg-shlibdeps. These two are only looked for
 # while it runs: one plays the sound, the other loads MP3, FLAC and OGG files.

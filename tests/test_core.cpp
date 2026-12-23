@@ -201,13 +201,14 @@ private slots:
         QVERIFY(!player.isPlaying());
     }
 
-    void songsByOthersPlayCleanly()
+    void demoSongsPlayCleanly()
     {
-        QCOMPARE(int(demoSongs().size()), 5);
+        QCOMPARE(int(demoSongs().size()), 6);
+        QVERIFY(demoSongs()[0].ours);
         for (const DemoSong &info : demoSongs()) {
             const auto s = std::make_shared<Song>(loadDemoSong(info));
             QCOMPARE(s->title, QString(info.title));
-            QVERIFY(s->message.contains(info.composer));
+            QVERIFY(info.ours || s->message.contains(info.composer));
             QCOMPARE(s->numChannels(), info.channels);
             const auto len = Player::measure(s);
             QVERIFY2(std::abs(len.seconds - info.seconds) < 1, qPrintable(QString("%1: %2 s").arg(info.id).arg(len.seconds)));

@@ -14,4 +14,4 @@ The files are unchanged.
 | reloaded-keygen-1.xm | Reloaded Keygen #1 | LHS of DFS, with sounds by Maktone | 2003 |
 | unreeeal-superhero-3.xm | unreeeal superhero 3 | rez and kenet | |
 
-"Lavender Fields", the song under **File, Open the demo song**, is part of the program and has its licence.
+"Lavender Fields", the first song under **File, Open demo songs**, is part of the program and has its licence.

@@ -85,8 +85,10 @@ public:
     void setRepeatSong(bool on);
     bool repeatSong() const { return m_repeat; }
     PlayPosition position();
-    // The effect chooser borrows the player for a moment to play an example.
-    void playExample(const SongPtr &example);
+    // Some windows borrow the player for a moment, to play an example of an
+    // effect or a demo song, without touching the song you work on.
+    void playExample(const SongPtr &example, bool wholeSong = false);
+    bool isPlayingExample();
     void endExample();
 
     void noteOn(int key, int note, int instrument = -1, int sample = -1);

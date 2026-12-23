@@ -39,4 +39,4 @@ The second is the most useful habit in tracking. Listeners like repetition, but 
 | Chorus | Bring it all back. |
 | Ending | Let it fade, or stop on one long note. |
 
-The demo song (File menu) is built like this.
+The demo song *Lavender Fields* (**File, Open demo songs**) is built like this.
