@@ -5,29 +5,29 @@ Origin: dqfc
 Label: dqfc
 Suite: stable
 Codename: stable
-Date: Wed, 23 Dec 2026 22:31:55 GMT
+Date: Wed, 23 Dec 2026 22:48:21 GMT
 Architectures: amd64 arm64
 Components: main
 Description: Lavender Tracker and friends
 Acquire-By-Hash: yes
 SHA256:
- 09cd4ac69c1273845add09eec8e3a094ac75e110a9719cfbe62249393f35af98 2892 main/binary-amd64/Packages
- 4922a0715319806114d9ec6558a86835c5a57deaa40c0626f7caeb716e8c5b14 754 main/binary-amd64/Packages.gz
+ b6154046004c9e1f74e4fe48ea76af60250a205db0db84fb3e26820e8b20ef13 2891 main/binary-amd64/Packages
+ 84a2c67b79884b91d54bc175740cc743812fb0768ea4471eef8b3dca9132add5 752 main/binary-amd64/Packages.gz
  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0 main/binary-arm64/Packages
  f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec 20 main/binary-arm64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCAAdFiEEA41PGMwxO5g/STkq4OdSp7Ggr/kFAmssS9sACgkQ4OdSp7Gg
-r/nBYxAAoHyitVaJAx59OqnLPP8WOLpEg5jtgApmzq+mUvGBtoVFODgI9gWyLGRl
-AGu4nUxoujh1O0SOsPitmruw2qvHikvAOt3/OpF0EtZgfXjCX3o6k0wid+zdp+LA
-r0IijN+guXEl5hhv1wr/HCobq5rOe00WjN1pqQhXGGgxLSYM2NwDbUFLamWJA4ot
-4ZYzhv8UutOTn6d44v6JoC9IoWlhRuf0pqFZBG/Tzf9qeVC6/zk8mhCmgzpL+C6O
-wJEJ7Eb4Hh8/0W0PZo7Re6OlhwkKb/EMMJSzSUm/bou/KSkwQZhqky0QjevfdOSO
-x2JUBYRhnt/jzxwZ9NxGIM5/lKHung3EFfC8Vve3IM9XfnWEJG4DDPh+lO49btob
-tqgpbcUu30AEa0DpXDjHRD0vv42zHfVrpA8z8a+2RDFNvlCd2KWOm0ROZFYYeca5
-fjFkWiEA77HH3BSvC1H+ORXv00pziJ736iGLMK2d/S085ICMgP8LSo86t9CbuCZE
-vAXyTaSfVjzdy8l68zH1xb7TNMxKkYC5jrplVdxE0lJrlPce3Lq8BPAneWvnfmk3
-EzwRhhoYuLBViHhmiYomM0pl2XBnkm0JUQy2ZbjU9vFM0W4NUSZGJM0GFNP72Z+J
-0yInC2p8bWZNvZttUD3DbxDER3oqklfDXx+EHt5V5PHGXilDfmw=
-=deiF
+iQIzBAEBCAAdFiEEA41PGMwxO5g/STkq4OdSp7Ggr/kFAmssT7UACgkQ4OdSp7Gg
+r/nCGQ//dhcTK/HKzXUuHq1bQi7a0O24FgZZxjUqCq4tXvSGNBqvk0NHKKw2tHEP
+lucLj7K3tFs1NREqHdK+lzgeTz7/X+4RwAwrbzEToQnIT9IMeu0bMASrd7iATc3y
+9++GQowSba5OZs/MLDM/uIpVrNV9lfyLVo7TNxXKGleKZKGh0ngvkx/eBPsGJ2mU
+GeiEdTXBJp3ccrTXpfIxYKhztNyYH0CDHpJMlw0imSR6Q/XNdWP6+JpzlEu9vKoU
+JnPSyQcQxeV1n8+f++IH367/O+ZIL1DsO/p59paDA368lb013MzUijOsr+ALAraI
+eqtVXDaC5b7c5MtelNGI6hvB9qoRnv6Tdrxih/wG4SLc3e+08rhnllCnXoC1MkdC
+Z857DSeWoD9Lv2NiDxS530L+L47areV7WG3aqBz2ZfR7JhJ6N3bBK1vJIJvOC35r
+2er0Hd2Umd1T7L5SDRWmZEEGcTXWJRQ4OiV85SJKEYhScVlsJxff0vrMEoBaMZMx
+5CaKMF0iOxegnKDVBEW7f1CZSc53yuCVVdshYycUiq9Fy3+zQcsGWhbZnKAUvleH
+Hny64JOc9pxC5Dol5Fs9cepbFivOJLXci2+GKZJ24InguBBwKx3AcO+qoFFFjhMG
+HYHhVLfKDtZm2iEjfUQfrNpxKTZAxRfE68gOLhWYDk6m9wARIx8=
+=ATC6
 -----END PGP SIGNATURE-----
