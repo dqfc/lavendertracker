@@ -1,0 +1,87 @@
+# Puts the .deb file of a release into the package repository for Ubuntu and
+# Debian, which is on the gh-pages branch, and then installs it from there.
+# The Build workflow runs this after each release.
+name: Update the package repository
+
+on:
+  workflow_call:
+    inputs:
+      tag: { type: string, required: true }
+    secrets:
+      APT_SIGNING_KEY: { required: true }
+  workflow_dispatch:
+    inputs:
+      tag: { description: 'Release to add, such as v1.0.0', type: string, required: true }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-repository
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TAG: ${{ inputs.tag }}
+
+jobs:
+  add:
+    name: Add the package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Add it, sign and push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          gh release download "$TAG" --pattern '*.deb' --dir ../debs
+          gpg --batch --quiet --import <<< "$APT_SIGNING_KEY"
+          python3 source/apt.py add ../debs/*.deb
+          python3 source/apt.py list
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add apt
+          git commit -m "Add the package of $TAG to the repository"
+          git push
+          # GitHub does not always publish what a workflow pushes, so ask for it.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+  try:
+    name: Install it on ${{ matrix.system }}
+    needs: add
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ['ubuntu:22.04', 'ubuntu:26.04', 'debian:12', 'debian:13']
+    container: ${{ matrix.system }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Follow the instructions of the website
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends wget ca-certificates
+          wget -O /etc/apt/sources.list.d/dqfc.sources https://dqfc.github.io/lavendertracker/apt/dqfc.sources
+          # The website needs some minutes to show the new version everywhere.
+          for i in $(seq 40); do
+            apt-get update
+            if apt-cache policy lavendertracker | grep "Candidate: ${TAG#v}\$"; then break; fi
+            sleep 30
+          done
+          apt-get install -y --no-install-recommends lavendertracker
+          lavendertracker --version || QT_QPA_PLATFORM=offscreen lavendertracker --version
+          dpkg-query -W -f '${Version}\n' lavendertracker | grep -x "${TAG#v}"

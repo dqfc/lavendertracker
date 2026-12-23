@@ -184,7 +184,7 @@ jobs:
           export PATH="$PWD/qt/$QT_VERSION/msvc2022_64/bin:$PATH"
           ctest --test-dir build -C Release --output-on-failure
 
-      - name: Make the zip file
+      - name: Make the zip file and the installer
         run: |
           version=$(sed -n 's/^project(.*VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
           name=LavenderTracker-$version-windows-x64
@@ -197,7 +197,8 @@ jobs:
           cp resources/sounds/CREDITS.md "$name/licenses/sounds.md"
           find "$name" -type f
           7z a -bso0 "$name.zip" "$name"
-          ls -l "$name.zip"
+          cmake -DFOLDER="$name" -DVERSION="$version" -P packaging/installer.cmake
+          ls -l "$name.zip" "$name-setup.exe"
 
       - name: Start it as it will be downloaded
         shell: pwsh
@@ -223,10 +224,18 @@ jobs:
           if ($strange) { throw "It uses files that are not in the package: $strange" }
           if ($runtime | Where-Object { $_ -notlike "$folder\*" }) { throw "The Visual C++ runtime is missing from the package." }
 
+      - name: Install, update and remove it
+        shell: pwsh
+        env:
+          SDL_AUDIODRIVER: dummy
+        run: ./packaging/try-installer.ps1 (Get-Item LavenderTracker-*-setup.exe).FullName
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows
-          path: LavenderTracker-*.zip
+          path: |
+            LavenderTracker-*.zip
+            LavenderTracker-*-setup.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -258,3 +267,15 @@ jobs:
           (cd files && sha256sum * | tee ../SHA256SUMS.txt)
           gh release create "$GITHUB_REF_NAME" files/* SHA256SUMS.txt \
             --verify-tag --title "Lavender Tracker $version" --notes-file notes.md
+
+  apt:
+    name: Package repository
+    needs: release
+    permissions:
+      contents: write
+      pages: write
+    uses: ./.github/workflows/apt.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
