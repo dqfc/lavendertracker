@@ -6,12 +6,14 @@
 #include "../core/song.h"
 
 struct DemoSong {
-    enum Rights { Composers, PublicDomain, Ours };
-    const char *id;                            // the name of the file, without .xm
+    enum Rights { Composers, NobodyKnows, PublicDomain, Ours };
+    const char *file;
     const char *title, *composer;
     int channels, seconds;                     // for the descriptions; the tests check them
     const char *about;                         // what to look at in it
     Rights rights = Composers;                 // who it belongs to
+    // "Title" by composer, for use in a sentence.
+    QString credit() const;
     // What people may do with it, in a sentence or two. Empty for our own.
     QString terms() const;
 };

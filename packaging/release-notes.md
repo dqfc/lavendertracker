@@ -1,9 +1,9 @@
 A music tracker in the style of Impulse Tracker, Schism Tracker and OpenMPT, made for people who have never used one. Everything is explained inside the program: take the guided tour, point at anything, or press F1 for the manual.
 
-## New in 1.0.1
+## New in 1.0.2
 
-- **File, Open demo songs** shows a list of seven finished songs to listen to and take apart: "Lavender Fields", "dragon atlas" by radix, and five songs by zaiko of torment, dalezy, ko0x, LHS, and rez and kenet.
-- When a pattern is scrolled sideways, the row numbers stay readable. Before, channels were drawn over them.
+- Ten more songs under **File, Open demo songs**, by Zabutom and Dubmood, d-zire, rez and kenet, HyoChan, Gammis, Nobuyuki, Reptile and Sky, FearofDark, and two musicians whose names we could not find out.
+- Some .xm files end before all the instruments they promise. They now open with what is there. Before, the program refused them.
 
 ## Download
 
@@ -21,7 +21,7 @@ Make the file executable (in its properties, or with `chmod +x`) and start it. I
 ## What it can do
 
 - Pattern editor, song order, sample editor, instrument page and mixer
-- Seven demo songs, a guided tour and a manual
+- 17 demo songs, a guided tour and a manual
 - A library of 72 ready-made sounds: drums, basses, chiptune waves, and recordings of a grand piano, strings, wind instruments, a drum kit and more. All are free to use in your music
 - Opens .it, .xm, .s3m and .mod. Saves .lavender and .it, and exports WAV
 - Shortcuts that follow a few simple rules, can all be changed, and include a classic tracker set

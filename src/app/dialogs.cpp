@@ -25,6 +25,7 @@
 #include <QMessageBox>
 #include <QProgressDialog>
 #include <QPushButton>
+#include <QScreen>
 #include <QSettings>
 #include <QShortcut>
 #include <QTimer>
@@ -432,7 +433,8 @@ int EchoDialog::percent() const { return m_percent->value(); }
 DemoSongsDialog::DemoSongsDialog(Session *session, QWidget *parent) : QDialog(parent), m_session(session)
 {
     setWindowTitle("Demo songs");
-    resize(600, 400);
+    // Tall enough for the whole list, where the screen allows it.
+    resize(640, std::min(730, screen()->availableGeometry().height() * 4 / 5));
     auto *box = new QVBoxLayout(this);
     box->addWidget(wrapped("Finished songs to listen to and take apart. Double-click one to open it.", this));
     m_list = new QTreeWidget(this);
@@ -453,7 +455,7 @@ DemoSongsDialog::DemoSongsDialog(Session *session, QWidget *parent) : QDialog(pa
     m_list->header()->setSectionsClickable(false);
     box->addWidget(m_list, 1);
     m_about = wrapped({}, this);
-    m_about->setMinimumHeight(m_about->fontMetrics().height() * 3);
+    m_about->setMinimumHeight(m_about->fontMetrics().height() * 4);
     m_about->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     box->addWidget(m_about);
     auto *buttons = new QDialogButtonBox(this);

@@ -83,7 +83,7 @@ To start the program outside of Qt Creator, run Qt's `windeployqt` on `build/Rel
 To make the installer, you need [NSIS](https://nsis.sourceforge.io). Give it the folder with the finished program, including the Qt files:
 
 ```bash
-cmake -DFOLDER=LavenderTracker-1.0.1-windows-x64 -DVERSION=1.0.1 -P packaging/installer.cmake
+cmake -DFOLDER=LavenderTracker-1.0.2-windows-x64 -DVERSION=1.0.2 -P packaging/installer.cmake
 ```
 
 ## New to trackers?
@@ -95,7 +95,7 @@ Start the program and choose **Take the guided tour**. It builds a first beat wi
 - **Enter** in the pattern opens a list of all effects, with explanations, sliders and a Listen button. Nobody has to learn hexadecimal codes.
 - **F1** opens the manual: 20 pages, from "What is a tracker?" to recipes and a glossary.
 - **Ctrl+F** finds commands, effects, sounds and manual pages by what you type.
-- **File, Open demo songs** lists seven finished songs to listen to and take apart. The first has notes on how it was made.
+- **File, Open demo songs** lists 17 finished songs to listen to and take apart. The first has notes on how it was made.
 
 ## Keys
 

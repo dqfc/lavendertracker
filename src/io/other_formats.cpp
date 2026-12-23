@@ -351,7 +351,8 @@ Song readFastTracker(const QByteArray &bytes, QStringList &warnings)
     const qint64 headerSize = in.u32();
     const int orders = in.u16();
     in.skip(2);
-    const int nch = in.u16(), patterns = in.u16(), instruments = in.u16();
+    const int nch = in.u16(), patterns = in.u16();
+    int instruments = in.u16();
     song.linearSlides = in.u16() & 1;
     song.speed = std::clamp(in.u16(), 1, 255);
     song.tempo = std::clamp(in.u16(), 32, 255);
@@ -394,6 +395,12 @@ Song readFastTracker(const QByteArray &bytes, QStringList &warnings)
             song.patterns.push_back(std::make_shared<Pattern>(64, nch));
 
     for (int n = 0; n < instruments; ++n) {
+        // Some files end before all the instruments they promise. What is there can still be played.
+        if (in.size() - in.pos() < 29) {
+            warnings << QString("The file ends early: %1 of its %2 instruments are missing.").arg(instruments - n).arg(instruments);
+            instruments = n;
+            break;
+        }
         auto ins = std::make_shared<Instrument>();
         const qint64 start = in.pos();
         const qint64 size = in.u32();

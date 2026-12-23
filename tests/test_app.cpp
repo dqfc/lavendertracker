@@ -315,7 +315,7 @@ private slots:
             QCOMPARE(listen->text(), QString("Stop"));
             list->setCurrentItem(list->topLevelItem(3));
             QVERIFY(s->isPlayingExample());
-            QCOMPARE(QString(d.chosen().id), QString("black-squadron"));
+            QCOMPARE(QString(d.chosen().file), QString("black-squadron.xm"));
             QCOMPARE(s->position().mode, PlayMode::Stopped);
             QTest::mouseClick(listen, Qt::LeftButton);
             QVERIFY(!s->isPlayingExample());

@@ -1,10 +1,20 @@
 <RCC>
     <qresource prefix="/songs">
+        <file>64-amiga-song.xm</file>
         <file>black-squadron.xm</file>
         <file>caramel-condition.xm</file>
         <file>dragon-atlas.xm</file>
+        <file>get-a-brian-morans.xm</file>
+        <file>jens-patrik.mod</file>
         <file>knas.xm</file>
+        <file>little-date.it</file>
+        <file>my-own-0cc.xm</file>
+        <file>outrun-2000-rmx.xm</file>
         <file>reloaded-keygen-1.xm</file>
+        <file>sleepy-sunflower.xm</file>
+        <file>tears-of-october.xm</file>
+        <file>the-circus.xm</file>
         <file>unreeeal-superhero-3.xm</file>
+        <file>you-can-do-it-but.xm</file>
     </qresource>
 </RCC>

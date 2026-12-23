@@ -440,11 +440,11 @@ void MainWindow::defineCommands()
     c.add("save-manual", g, "Save the manual as a web page...", "For reading on a phone or tablet, or for printing.", "", "", [this] { saveManual(); });
     c.add("about", g, "About Lavender Tracker", "The version, and thanks.", "", "", [this] {
         QStringList composers;
-        for (const DemoSong &d : demoSongs()) if (d.rights == DemoSong::Composers) composers << d.composer;
+        for (const DemoSong &d : demoSongs()) if (d.rights == DemoSong::Composers && !composers.contains(d.composer)) composers << d.composer;
         QMessageBox::about(this, "About Lavender Tracker", QString("<h3>Lavender Tracker %1</h3><p>A music tracker for people who have never used one, and for those who have.</p>"
                            "<p>It follows in the footsteps of Impulse Tracker, Schism Tracker and OpenMPT. You may use all built-in sounds freely in your own music, also in music you sell.</p>"
                            "<p>The sounds called <i>real</i> are recordings that their makers gave to everyone: the VCSL and VSCO 2 collections by Versilian Studios, and Virtuosity Drums, played by Austin McMahon. All others are made by the program itself.</p>"
-                           "<p>The demo song \"dragon atlas\" by radix is in the public domain. The others belong to their composers: %2.</p>"
+                           "<p>The demo song \"dragon atlas\" by radix is in the public domain. The others belong to their composers: %2, and two whose names we could not find out.</p>"
                            "<p>Lavender Tracker is free software under the MIT licence, except for the songs by other musicians.</p>").arg(QApplication::applicationVersion(), composers.join(", ")));
     });
 }
@@ -742,7 +742,7 @@ void MainWindow::find()
     }
     for (const EffectInfo &e : effectCatalogue()) list.push_back({"Effect", e.name, e.summary + " " + e.tip, QString(QChar(e.letter)), [this, id = e.id] { chooseEffect(id); }});
     for (const StarterSound &s : starterSounds()) list.push_back({"Add sound", s.name, s.description, {}, [this, id = s.id] { m_instruments->addInstrument(makeStarterSound(id)); }});
-    for (const DemoSong &d : demoSongs()) list.push_back({"Demo song", d.title, QString("By %1. %2").arg(d.composer, d.about), {}, [this, d] { if (maybeSave()) openDemoSong(d); }});
+    for (const DemoSong &d : demoSongs()) list.push_back({"Demo song", d.title, QString("%1. %2").arg(d.credit(), d.about), {}, [this, d] { if (maybeSave()) openDemoSong(d); }});
     for (const ManualPage &p : Manual::pages()) list.push_back({"Read", p.title, "A page of the manual. " + Manual::plainText(p.id, *m_commands).simplified(), {}, [this, id = p.id] { openManual(id); }});
     // Manual texts are long; only their beginning is shown, but all is searched.
     FinderDialog(std::move(list), this).exec();
@@ -882,7 +882,7 @@ void MainWindow::openDemoSong(const DemoSong &info)
 {
     m_session->replaceSong(loadDemoSong(info), {});
     showPage(m_patternPage);
-    say(QString("\"%1\" by %2. Press %3 to listen, then look around: the Helper on the right explains every cell.").arg(info.title, info.composer, m_commands->keyText("play-song")));
+    say(QString("%1. Press %2 to listen, then look around: the Helper on the right explains every cell.").arg(info.credit(), m_commands->keyText("play-song")));
 }
 
 // ---------------------------------------------------- safety copies ---

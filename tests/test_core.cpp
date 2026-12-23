@@ -203,21 +203,21 @@ private slots:
 
     void demoSongsPlayCleanly()
     {
-        QCOMPARE(int(demoSongs().size()), 7);
+        QCOMPARE(int(demoSongs().size()), 17);
         QCOMPARE(int(demoSongs()[0].rights), int(DemoSong::Ours));
         for (const DemoSong &info : demoSongs()) {
             const auto s = std::make_shared<Song>(loadDemoSong(info));
             QCOMPARE(s->title, QString(info.title));
-            QVERIFY(info.rights == DemoSong::Ours || (s->message.contains(info.composer) && s->message.contains(info.terms())));
+            QVERIFY(info.rights == DemoSong::Ours || (s->message.startsWith(info.credit()) && s->message.contains(info.terms())));
             QCOMPARE(s->numChannels(), info.channels);
             const auto len = Player::measure(s);
-            QVERIFY2(std::abs(len.seconds - info.seconds) < 1, qPrintable(QString("%1: %2 s").arg(info.id).arg(len.seconds)));
+            QVERIFY2(std::abs(len.seconds - info.seconds) < 1, qPrintable(QString("%1: %2 s").arg(info.file).arg(len.seconds)));
             Player player;
             player.setSong(s);
             player.playSong();
             const auto out = play(player, 20);
             for (float v : out) QVERIFY(std::isfinite(v) && std::abs(v) <= 1.0f);
-            for (double t = 0; t < 20; t += 4) QVERIFY2(loudness(out, t, t + 4) > 0.01, qPrintable(QString("%1 is silent at %2 s").arg(info.id).arg(t)));
+            for (double t = 0; t < 20; t += 4) QVERIFY2(loudness(out, t, t + 4) > 0.01, qPrintable(QString("%1 is silent at %2 s").arg(info.file).arg(t)));
             // What we show is the name from the list, everywhere.
             for (const auto &i : s->instruments) QVERIFY(!i->name.contains("porncop"));
             // It survives being saved as one's own.
@@ -417,6 +417,18 @@ private slots:
             QVERIFY(ins.volEnv.enabled && ins.volEnv.sustain);
             QCOMPARE(int(ins.samples[0].data->pcm[100]) >> 8, int(Build::tone()[100]));
         }
+    }
+
+    void fastTrackerThatEndsEarly()
+    {
+        // It promises three instruments and has one. That one, and the music, are kept.
+        QByteArray file = Build::xm([](int row, int) { return Build::Note{row % 30, 1, -1, 0, 0}; });
+        file[72] = 3;
+        const LoadResult r = Files::loadSong(file);
+        QVERIFY2(r.song, qPrintable(r.error));
+        QCOMPARE(int(r.song->instruments.size()), 1);
+        QCOMPARE(int(r.song->pattern(0)->at(0, 0).instr), 1);
+        QCOMPARE(r.warnings, QStringList("The file ends early: 2 of its 3 instruments are missing."));
     }
 
     void damagedFiles()
