@@ -1,25 +1,14 @@
-<h1>Get involved</h1>
-<p>Lavender Tracker is made for beginners, so the most useful thing you can tell us is where you got stuck.</p>
-
-<h2 id="report">Report a problem</h2>
-<p>Open an <a href="{{repo}}/issues">issue on GitHub</a>. You need a free GitHub account for that. These details help:</p>
-<ul>
-  <li>what you did, what you expected, and what happened instead</li>
-  <li>your system, and the version shown under <b>Help, About</b></li>
-  <li>the song, if the problem only happens with one song. Remember that issues are public.</li>
-</ul>
-<p>Unclear explanations count as problems too. If you had to read something twice, please say so.</p>
-
-<h2 id="manual">Improve the manual</h2>
-<p>Every page of the <a href="manual/">manual</a> is a text file in <a href="{{repo}}/tree/main/resources/manual">resources/manual</a>. You can edit it on GitHub without installing anything. Tables of effects, sounds and shortcuts are made from the program, so they are not in those files.</p>
+<h1>Source code</h1>
+<p>Lavender Tracker is open source. This is everything that version {{version}} is made from, including the manual and the sounds:</p>
+<p><a class="button default big" href="{{source}}" download>{{icon:download}}Download the source code<small>{{source-size}}</small></a></p>
 
 <h2 id="build">Build it yourself</h2>
 <p>You need a C++17 compiler, CMake 3.16 or newer, Qt (5.15 or 6) and SDL2.</p>
 <h3 id="build-linux">Linux</h3>
 <p>On Ubuntu or Debian:</p>
-<pre><code>sudo apt install git build-essential cmake qtbase5-dev libsdl2-dev
-git clone {{repo}}
-cd lavendertracker
+<pre><code>sudo apt install build-essential cmake qtbase5-dev libsdl2-dev
+tar -xf {{source-name}}
+cd lavendertracker-{{version}}
 cmake -B build
 cmake --build build -j4
 ./build/lavendertracker</code></pre>
@@ -46,11 +35,9 @@ cmake --build build --config Release</code></pre>
   <li><b>The engine knows nothing about windows.</b> Listening, exporting and testing all use the same player.</li>
 </ul>
 
-<h2 id="change">Send a change</h2>
-<ol>
-  <li>For anything bigger than a small fix, open an issue first, so that nobody works in vain.</li>
-  <li>Run the tests: <code>ctest --test-dir build --output-on-failure</code></li>
-  <li>Open a pull request. GitHub builds and tests it on Linux and Windows.</li>
-</ol>
-<p>The tests also check the explanations. A button without help text, or two commands on the same key, make them fail. That is on purpose.</p>
-<p>What you contribute is published under the same <a href="licence.html">MIT licence</a> as the rest.</p>
+<h2 id="change">Change it</h2>
+<p>Every page of the <a href="manual/">manual</a> is a text file in <code>resources/manual</code>. Tables of effects, sounds and shortcuts are made from the program, so they are not in those files.</p>
+<p>After a change, run the tests:</p>
+<pre><code>ctest --test-dir build --output-on-failure</code></pre>
+<p>They also check the explanations. A button without help text, or two commands on the same key, make them fail. That is on purpose.</p>
+<p>You may pass on your own version, also commercially, as long as the text of the <a href="licence.html">MIT licence</a> stays with it.</p>

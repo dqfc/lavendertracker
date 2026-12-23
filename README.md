@@ -10,6 +10,7 @@ The pages in the top folder, `manual` and `examples` are generated, so do not ed
 |---|---|
 | Text of the landing page, the file format and so on | `source/pages` |
 | The manual | `resources/manual` on the main branch |
+| The song on the front page | `source/song`: the file, and `song.json` with its name and the artist. Without that folder, the program's demo song plays |
 | The look | `assets/widgets.css` (controls) and `assets/site.css` (layout) |
 | The colours | `src/app/theme.cpp` on the main branch |
 | The menu, the footer and how everything is put together | `source/build.py` |
@@ -20,7 +21,9 @@ Then rebuild it. This needs a checkout of the main branch in another folder:
 source/build.sh ../lavendertracker
 ```
 
-The colours, the manual, the demo song, its explanations and the screenshots all come from the program, so rebuild the website after each release.
+After a release, replace the files in `download` with the new ones first. Visitors get the program from there, and the website does not link to GitHub.
+
+The colours, the manual, the recording of the song, its explanations and the screenshots all come from the program, so rebuild the website after each release.
 
 To look at it before pushing, run `python3 -m http.server` in this folder and open <http://localhost:8000>.
 

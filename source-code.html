@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Get involved - Lavender Tracker</title>
-<meta name="description" content="How to report problems, improve the manual, build Lavender Tracker yourself and send changes.">
-<link rel="canonical" href="https://dqfc.github.io/lavendertracker/contribute.html">
+<title>Source code - Lavender Tracker</title>
+<meta name="description" content="Download the source code of Lavender Tracker, build it yourself and find your way in it.">
+<link rel="canonical" href="https://dqfc.github.io/lavendertracker/source-code.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Get involved - Lavender Tracker">
-<meta property="og:description" content="How to report problems, improve the manual, build Lavender Tracker yourself and send changes.">
-<meta property="og:url" content="https://dqfc.github.io/lavendertracker/contribute.html">
+<meta property="og:title" content="Source code - Lavender Tracker">
+<meta property="og:description" content="Download the source code of Lavender Tracker, build it yourself and find your way in it.">
+<meta property="og:url" content="https://dqfc.github.io/lavendertracker/source-code.html">
 <meta property="og:image" content="https://dqfc.github.io/lavendertracker/assets/card.png">
 <meta property="og:image:alt" content="Lavender Tracker, with a song in its pattern grid">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,34 +27,23 @@
 <a class="skip" href="#content">Skip to the content</a>
 <div class="top"><nav class="menubar wrap" aria-label="Website">
 <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="26" height="26">Lavender Tracker</a>
-<span class="pages"><a href="manual/">Manual</a><a href="format.html">File format</a><a href="contribute.html" aria-current=page>Get involved</a><a href="https://github.com/dqfc/lavendertracker">GitHub</a></span>
+<span class="pages"><a href="manual/">Manual</a><a href="format.html">File format</a><a href="source-code.html" aria-current=page>Source code</a></span>
 <span class="gap"></span>
 <button class="tool theme" type="button" aria-label="Change the colours" title="Dark or light colours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path fill="currentColor" stroke="none" d="M12 3.500a8.500 8.500 0 0 1 0 17z"/></svg></button>
-<a class="button default" href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a>
+<a class="button default" href="./#download">Download</a>
 </nav></div>
 <main id="content">
-<div class="wrap reader wide-text"><article class="paper"><h1>Get involved</h1>
-<p>Lavender Tracker is made for beginners, so the most useful thing you can tell us is where you got stuck.</p>
-
-<h2 id="report">Report a problem<a class="anchor" href="#report" aria-label="Link to this part">#</a></h2>
-<p>Open an <a href="https://github.com/dqfc/lavendertracker/issues">issue on GitHub</a>. You need a free GitHub account for that. These details help:</p>
-<ul>
-  <li>what you did, what you expected, and what happened instead</li>
-  <li>your system, and the version shown under <b>Help, About</b></li>
-  <li>the song, if the problem only happens with one song. Remember that issues are public.</li>
-</ul>
-<p>Unclear explanations count as problems too. If you had to read something twice, please say so.</p>
-
-<h2 id="manual">Improve the manual<a class="anchor" href="#manual" aria-label="Link to this part">#</a></h2>
-<p>Every page of the <a href="manual/">manual</a> is a text file in <a href="https://github.com/dqfc/lavendertracker/tree/main/resources/manual">resources/manual</a>. You can edit it on GitHub without installing anything. Tables of effects, sounds and shortcuts are made from the program, so they are not in those files.</p>
+<div class="wrap reader wide-text"><article class="paper"><h1>Source code</h1>
+<p>Lavender Tracker is open source. This is everything that version 1.0.0 is made from, including the manual and the sounds:</p>
+<p><a class="button default big" href="download/lavendertracker-1.0.0-source.tar.gz" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m-4.500-4 4.500 4.500L16.500 10M5 19h14"/></svg>Download the source code<small>11 MB</small></a></p>
 
 <h2 id="build">Build it yourself<a class="anchor" href="#build" aria-label="Link to this part">#</a></h2>
 <p>You need a C++17 compiler, CMake 3.16 or newer, Qt (5.15 or 6) and SDL2.</p>
 <h3 id="build-linux">Linux<a class="anchor" href="#build-linux" aria-label="Link to this part">#</a></h3>
 <p>On Ubuntu or Debian:</p>
-<pre><code>sudo apt install git build-essential cmake qtbase5-dev libsdl2-dev
-git clone https://github.com/dqfc/lavendertracker
-cd lavendertracker
+<pre><code>sudo apt install build-essential cmake qtbase5-dev libsdl2-dev
+tar -xf lavendertracker-1.0.0-source.tar.gz
+cd lavendertracker-1.0.0
 cmake -B build
 cmake --build build -j4
 ./build/lavendertracker</code></pre>
@@ -81,21 +70,18 @@ cmake --build build --config Release</code></pre>
   <li><b>The engine knows nothing about windows.</b> Listening, exporting and testing all use the same player.</li>
 </ul>
 
-<h2 id="change">Send a change<a class="anchor" href="#change" aria-label="Link to this part">#</a></h2>
-<ol>
-  <li>For anything bigger than a small fix, open an issue first, so that nobody works in vain.</li>
-  <li>Run the tests: <code>ctest --test-dir build --output-on-failure</code></li>
-  <li>Open a pull request. GitHub builds and tests it on Linux and Windows.</li>
-</ol>
-<p>The tests also check the explanations. A button without help text, or two commands on the same key, make them fail. That is on purpose.</p>
-<p>What you contribute is published under the same <a href="licence.html">MIT licence</a> as the rest.</p>
-</article><nav class="side" aria-label="On this page"><h2>On this page</h2><ul class="list"><li><a href="#report">Report a problem</a></li><li><a href="#manual">Improve the manual</a></li><li><a href="#build">Build it yourself</a></li><li><a href="#code">Find your way in the code</a></li><li><a href="#change">Send a change</a></li></ul></nav></div>
+<h2 id="change">Change it<a class="anchor" href="#change" aria-label="Link to this part">#</a></h2>
+<p>Every page of the <a href="manual/">manual</a> is a text file in <code>resources/manual</code>. Tables of effects, sounds and shortcuts are made from the program, so they are not in those files.</p>
+<p>After a change, run the tests:</p>
+<pre><code>ctest --test-dir build --output-on-failure</code></pre>
+<p>They also check the explanations. A button without help text, or two commands on the same key, make them fail. That is on purpose.</p>
+<p>You may pass on your own version, also commercially, as long as the text of the <a href="licence.html">MIT licence</a> stays with it.</p>
+</article><nav class="side" aria-label="On this page"><h2>On this page</h2><ul class="list"><li><a href="#build">Build it yourself</a></li><li><a href="#code">Find your way in the code</a></li><li><a href="#change">Change it</a></li></ul></nav></div>
 </main>
 <footer class="bottom"><div class="wrap">
 <div class="about"><h2>Lavender Tracker</h2><p>A free music tracker that explains itself. Open source under the MIT licence.</p><p>No cookies, no tracking.</p></div>
-<div><h2>Program</h2><ul><li><a href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a></li><li><a href="https://github.com/dqfc/lavendertracker/releases">All versions</a></li><li><a href="https://github.com/dqfc/lavendertracker">Source code</a></li></ul></div>
+<div><h2>Program</h2><ul><li><a href="./#download">Download</a></li><li><a href="source-code.html">Source code</a></li><li><a href="licence.html">Licence and credits</a></li></ul></div>
 <div><h2>Learn</h2><ul><li><a href="manual/">Manual</a></li><li><a href="manual/first-song.html">Your first beat</a></li><li><a href="manual/shortcuts.html">Keyboard shortcuts</a></li><li><a href="format.html">File format</a></li></ul></div>
-<div><h2>Project</h2><ul><li><a href="contribute.html">Get involved</a></li><li><a href="https://github.com/dqfc/lavendertracker/issues">Report a problem</a></li><li><a href="licence.html">Licence and credits</a></li></ul></div>
 </div></footer>
 </body>
 </html>

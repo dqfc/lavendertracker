@@ -27,10 +27,10 @@
 <a class="skip" href="#content">Skip to the content</a>
 <div class="top"><nav class="menubar wrap" aria-label="Website">
 <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="26" height="26">Lavender Tracker</a>
-<span class="pages"><a href="manual/">Manual</a><a href="format.html" aria-current=page>File format</a><a href="contribute.html">Get involved</a><a href="https://github.com/dqfc/lavendertracker">GitHub</a></span>
+<span class="pages"><a href="manual/">Manual</a><a href="format.html" aria-current=page>File format</a><a href="source-code.html">Source code</a></span>
 <span class="gap"></span>
 <button class="tool theme" type="button" aria-label="Change the colours" title="Dark or light colours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path fill="currentColor" stroke="none" d="M12 3.500a8.500 8.500 0 0 1 0 17z"/></svg></button>
-<a class="button default" href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a>
+<a class="button default" href="./#download">Download</a>
 </nav></div>
 <main id="content">
 <div class="wrap reader wide-text"><article class="paper"><h1>The .lavender file format</h1>
@@ -275,14 +275,13 @@ with open(sys.argv[1], &quot;wb&quot;) as f:
     f.write(struct.pack(&quot;&gt;I&quot;, len(body)) + zlib.compress(body))</code></pre>
 
 <h2 id="source">Where this comes from<a class="anchor" href="#source" aria-label="Link to this part">#</a></h2>
-<p>The program's own reader and writer are in <a href="https://github.com/dqfc/lavendertracker/blob/main/src/io/lavender_format.cpp">lavender_format.cpp</a>, and the song itself is described in <a href="https://github.com/dqfc/lavendertracker/blob/main/src/core/song.h">song.h</a>. If this page and the program disagree, please <a href="https://github.com/dqfc/lavendertracker/issues">tell us</a>. You may implement the format in any program, under any licence.</p>
+<p>In the <a href="source-code.html">source code</a>, the program's own reader and writer are in <code>src/io/lavender_format.cpp</code>, and the song itself is described in <code>src/core/song.h</code>. If this page and the program ever disagree, the program is right.</p>
 </article><nav class="side" aria-label="On this page"><h2>On this page</h2><ul class="list"><li><a href="#file">The file</a></li><li><a href="#body">The body</a></li><li><a href="#song">The song</a></li><li><a href="#channels">Channels</a></li><li><a href="#orders">The song order</a></li><li><a href="#patterns">Patterns</a></li><li><a href="#instruments">Instruments</a></li><li><a href="#samples">Samples</a></li><li><a href="#rules">Rules for programs</a></li><li><a href="#read">Example: reading a song</a></li><li><a href="#write">Example: writing a song</a></li><li><a href="#source">Where this comes from</a></li></ul></nav></div>
 </main>
 <footer class="bottom"><div class="wrap">
 <div class="about"><h2>Lavender Tracker</h2><p>A free music tracker that explains itself. Open source under the MIT licence.</p><p>No cookies, no tracking.</p></div>
-<div><h2>Program</h2><ul><li><a href="https://github.com/dqfc/lavendertracker/releases/latest">Download</a></li><li><a href="https://github.com/dqfc/lavendertracker/releases">All versions</a></li><li><a href="https://github.com/dqfc/lavendertracker">Source code</a></li></ul></div>
+<div><h2>Program</h2><ul><li><a href="./#download">Download</a></li><li><a href="source-code.html">Source code</a></li><li><a href="licence.html">Licence and credits</a></li></ul></div>
 <div><h2>Learn</h2><ul><li><a href="manual/">Manual</a></li><li><a href="manual/first-song.html">Your first beat</a></li><li><a href="manual/shortcuts.html">Keyboard shortcuts</a></li><li><a href="format.html">File format</a></li></ul></div>
-<div><h2>Project</h2><ul><li><a href="contribute.html">Get involved</a></li><li><a href="https://github.com/dqfc/lavendertracker/issues">Report a problem</a></li><li><a href="licence.html">Licence and credits</a></li></ul></div>
 </div></footer>
 </body>
 </html>

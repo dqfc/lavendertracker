@@ -54,10 +54,14 @@ for f in root.rglob("*.html"):
 for f, p in pages.items():
     name = f.relative_to(root)
     problems += [f"{name}: {e}" for e in p.errors]
+    if "{{" in f.read_text():
+        problems.append(f"{name}: a {{{{placeholder}}}} is left")
     problems += [f"{name}: id used twice: {i}" for i in {i for i in p.ids if p.ids.count(i) > 1}]
     if p.headings.count(1) != 1:
         problems.append(f"{name}: {p.headings.count(1)} main headings")
     for link in p.links:
+        if re.match(r"https?://([a-z]+\.)*github(usercontent)?\.com", link):
+            problems.append(f"{name}: the website should not link to GitHub: {link}")
         if re.match(r"https?:|data:", link):
             continue
         to, _, anchor = link.partition("#")

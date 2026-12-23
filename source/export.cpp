@@ -1,6 +1,7 @@
 // Writes what the website shows about the program, taken from the program itself.
 // It opens windows to photograph them; build.sh gives it a screen of its own.
-//   export <folder>          everything
+//   export <folder> [song]   everything. The song is for the player on the front
+//                            page; without one, it is the program's demo song.
 //   export --check <song>    whether the program can open a song file
 #include "app/commands.h"
 #include "app/dialogs.h"
@@ -13,6 +14,7 @@
 #include "core/demo_song.h"
 #include "core/effects.h"
 #include "core/starter_sounds.h"
+#include "engine/player.h"
 #include "io/files.h"
 
 #include <QApplication>
@@ -36,7 +38,7 @@ static void wait(int ms)
 
 static QString two(int n) { return QString::number(n).rightJustified(2, '0'); }
 
-static QJsonObject themeColors(bool dark)
+static QJsonObject themeColors(bool dark, int patterns)
 {
     Theme::apply(dark);
     const Theme &t = Theme::current();
@@ -46,8 +48,31 @@ static QJsonObject themeColors(bool dark)
         {"note", t.note.name()}, {"instrument", t.instrument.name()}, {"volume", t.volume.name()}, {"effect", t.effect.name()},
         {"row-beat", t.rowBeat.name()}, {"row-bar", t.rowBar.name()}, {"playing", t.playing.name()},
         {"good", t.good.name()}, {"warn", t.warn.name()}, {"bad", t.bad.name()}};
-    for (int i = 0; i < 6; ++i) o[QString("chip-%1").arg(i)] = Theme::chip(i).name();
+    for (int i = 0; i < patterns; ++i) o[QString("chip-%1").arg(i)] = Theme::chip(i).name();
     return o;
+}
+
+// When each row starts, by playing the song without listening to it. Songs can
+// change their speed, jump and leave patterns early, so counting is not enough.
+static QJsonArray rowTimes(const Song &song)
+{
+    const int rate = 48000, step = 48;          // a thousandth of a second
+    Player player(rate);
+    player.setSong(std::make_shared<Song>(song));
+    player.setStopWhenLooping(true);
+    player.playSong();
+    QJsonArray times;
+    std::vector<float> sound(step * 2);
+    int order = -1, row = -1;
+    for (int i = 0; i < 1800 * rate / step; ++i) {
+        player.render(sound.data(), step);
+        const PlayPosition p = player.position();
+        if (!player.isPlaying()) break;
+        if (p.order == order && p.row == row) continue;
+        order = p.order, row = p.row;
+        times.append(QJsonArray{i, order, row});
+    }
+    return times;
 }
 
 static QJsonObject demoData(const Song &song)
@@ -56,8 +81,9 @@ static QJsonObject demoData(const Song &song)
     QJsonObject notes, volumes, effects;
     for (const ChannelInfo &c : song.channels) channels.append(c.name);
     for (uint8_t o : song.orders) orders.append(int(o));
-    for (const auto &i : song.instruments) instruments.append(i->name);
-    for (const auto &p : song.patterns) {
+    for (const auto &i : song.instruments) instruments.append(i->name.isEmpty() ? QString("(no name)") : i->name);
+    for (int number = 0; number < int(song.patterns.size()); ++number) {
+        const auto &p = song.patterns[size_t(number)];
         QJsonArray cells;
         for (int r = 0; r < p->rows(); ++r)
             for (int c = 0; c < p->channels(); ++c) {
@@ -73,9 +99,9 @@ static QJsonObject demoData(const Song &song)
                 }
                 cells.append(QJsonArray{r, c, note, x.instr ? two(x.instr) : QString(), vol, fx});
             }
-        patterns.append(QJsonObject{{"name", p->name}, {"rows", p->rows()}, {"cells", cells}});
+        patterns.append(QJsonObject{{"name", p->name.isEmpty() ? QString("Pattern %1").arg(number) : p->name}, {"rows", p->rows()}, {"cells", cells}});
     }
-    return {{"title", song.title}, {"speed", song.speed}, {"tempo", song.tempo}, {"channels", channels}, {"orders", orders},
+    return {{"title", song.title}, {"times", rowTimes(song)}, {"channels", channels}, {"orders", orders},
             {"patterns", patterns}, {"instruments", instruments}, {"notes", notes}, {"volumes", volumes}, {"effects", effects}};
 }
 
@@ -108,21 +134,27 @@ int main(int argc, char **argv)
                 std::printf("  %s: %d frames, %d channel(s), %d Hz, loop %d\n", qPrintable(i->name), x.frames(), x.data ? x.data->channels : 0, x.c5speed, int(x.loop.mode));
         return 0;
     }
-    if (argc != 2) { std::fprintf(stderr, "Usage: export <folder>\n"); return 2; }
+    if (argc < 2 || argc > 3) { std::fprintf(stderr, "Usage: export <folder> [song]\n"); return 2; }
     QDir out(argv[1]);
     out.mkpath("shots");
 
-    const Song demo = makeDemoSong();
+    Song shown = makeDemoSong();
+    const Song demo = shown;
+    if (argc == 3) {
+        const LoadResult r = Files::loadSong(QString::fromLocal8Bit(argv[2]));
+        if (!r.song) { std::fprintf(stderr, "Cannot open the song: %s\n", qPrintable(r.error)); return 1; }
+        shown = *r.song;
+    }
     const QString songPath = out.filePath("lavender-fields.lavender");
     QString error = Files::writeFile(songPath, Files::toLavender(demo));
     Files::ExportOptions options;
     options.bits = 16;
     options.normalize = true;
-    if (error.isEmpty()) error = Files::exportWav(std::make_shared<Song>(demo), out.filePath("demo.wav"), options, [](double) { return true; });
+    if (error.isEmpty()) error = Files::exportWav(std::make_shared<Song>(shown), out.filePath("demo.wav"), options, [](double) { return true; });
     if (!error.isEmpty()) { std::fprintf(stderr, "%s\n", qPrintable(error)); return 1; }
 
-    QJsonObject root{{"version", LAVENDER_VERSION}, {"demo", demoData(demo)}};
-    root["theme"] = QJsonObject{{"light", themeColors(false)}, {"dark", themeColors(true)}};
+    QJsonObject root{{"version", LAVENDER_VERSION}, {"demo", demoData(shown)}, {"own", argc == 2}};
+    root["theme"] = QJsonObject{{"light", themeColors(false, int(shown.patterns.size()))}, {"dark", themeColors(true, int(shown.patterns.size()))}};
     QJsonArray sounds;
     for (const StarterSound &s : starterSounds())
         sounds.append(QJsonObject{{"id", s.id}, {"name", s.name}, {"category", s.category}, {"text", s.description}});

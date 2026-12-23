@@ -1,4 +1,4 @@
-// The demo song on the front page. The sound is a recording made by the
+// The song on the front page. The sound is a recording made by the
 // program; the pattern moves along with it. The explanations are the ones that
 // the program's own Helper gives.
 const box = document.querySelector('.demo');
@@ -7,12 +7,9 @@ const $ = (s) => box.querySelector(s);
 const grid = $('.grid'), table = grid.querySelector('table'), audio = $('audio');
 const playButton = $('.play'), followButton = $('.follow'), volume = $('.volume');
 const where = $('.where'), clock = $('time'), blocks = [...box.querySelectorAll('.orders button')];
-const rowSeconds = song.speed * 2.5 / song.tempo;
-
-// Where each block starts, counted in rows from the beginning.
-const starts = [];
-let totalRows = 0;
-for (const p of song.orders) { starts.push(totalRows); totalRows += song.patterns[p].played; }
+// When every row starts: [thousandths of a second, block, row]
+const times = song.times;
+const startOf = (block) => (times.find((t) => t[1] === block)?.[0] ?? 0) / 1000;
 
 const cells = song.patterns.map((p) => new Map(p.cells.map((c) => [c[0] * 100 + c[1], c])));
 const bodies = new Map([[Number(box.dataset.pattern), table.tBodies[0]]]);
@@ -45,10 +42,14 @@ function showOrder(o) {
   table.tBodies[0].querySelector('.now')?.classList.remove('now');
   table.tBodies[0].replaceWith(body(pattern));
   blocks.forEach((b, i) => i === o ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
-  // Only the strip moves, never the page.
-  const strip = blocks[o].parentElement;
-  strip.scrollLeft = blocks[o].offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + blocks[o].offsetWidth / 2;
+  centre(blocks[o]);
   showCursor();
+}
+
+// Only the strip moves, never the page.
+function centre(block) {
+  const strip = block.parentElement;
+  strip.scrollLeft = block.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + block.offsetWidth / 2;
 }
 
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -67,7 +68,7 @@ function showCursor() {
   if (ins) html += part('ins', ins, 'Instrument', `Played by "${song.instruments[ins - 1]}".`);
   if (vol) html += part('vol', vol, 'Volume column', song.volumes[vol]);
   if (fx) html += part('fx', fx, song.effects[fx][0], song.effects[fx][1]);
-  $('.place').textContent = `Row ${row} (bar ${Math.floor(row / 16) + 1}, beat ${Math.floor(row % 16 / 4) + 1}), channel ${channel + 1}, ${song.channels[channel]}`;
+  $('.place').textContent = `Row ${row} (bar ${Math.floor(row / 16) + 1}, beat ${Math.floor(row % 16 / 4) + 1}), channel ${channel + 1}${song.channels[channel] && ', ' + song.channels[channel]}`;
   $('.cell').innerHTML = html || '<p>This cell is empty, so whatever is playing in this channel carries on.</p>';
   if (playing < 0) where.textContent = `Pattern ${pattern}, row ${row}`;
 }
@@ -88,14 +89,16 @@ function setFollowing(on) {
 
 function frame() {
   if (audio.paused) return;
-  const at = Math.floor(audio.currentTime / rowSeconds);
-  if (at < totalRows && at !== playing) {
+  let at = 0;
+  for (let end = times.length, now = audio.currentTime * 1000; end - at > 1;) {
+    const middle = (at + end) >> 1;
+    if (times[middle][0] <= now) at = middle; else end = middle;
+  }
+  if (at !== playing) {
     playing = at;
-    let o = starts.length - 1;
-    while (starts[o] > at) --o;
+    const [, o, r] = times[at];
     if (following) showOrder(o);
     table.querySelector('.now')?.classList.remove('now');
-    const r = at - starts[o];
     if (o === order) {
       const tr = table.tBodies[0].rows[r];
       tr.classList.add('now');
@@ -136,8 +139,8 @@ blocks.forEach((b, i) => b.addEventListener('click', () => {
   playing = -1;
   showOrder(i);
   setFollowing(true);
-  audio.currentTime = starts[i] * rowSeconds + 0.005;
-  showTime(starts[i] * rowSeconds);
+  audio.currentTime = startOf(i) + 0.005;
+  showTime(startOf(i));
   where.textContent = `Block ${i + 1} of ${song.orders.length}, row 0`;
   grid.scrollTop = 0;
 }));
@@ -162,6 +165,7 @@ grid.addEventListener('keydown', (e) => {
   showCursor();
   reveal();
 });
+centre(blocks[order]);
 showCursor();
 reveal();
 box.classList.add('ready');

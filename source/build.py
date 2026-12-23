@@ -4,6 +4,7 @@
 
 build.sh does all of it. Needs Pillow, and ffmpeg for the demo song.
 """
+import hashlib
 import html
 import json
 import re
@@ -16,12 +17,12 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 SITE = "https://dqfc.github.io/lavendertracker/"
-REPO = "https://github.com/dqfc/lavendertracker"
-RELEASES = REPO + "/releases/latest"
 HERE = Path(__file__).parent
 export, main, out = (Path(p) for p in sys.argv[1:4])
 data = json.loads((export / "data.json").read_text())
 demo = data["demo"]
+# The song for the front page, if it is not the program's own: song/song.json names the file and the artist.
+artist = None if data["own"] else json.loads((HERE / "song/song.json").read_text())["artist"]
 urls = []  # for the site map
 
 ICONS = {  # the program's own icons, on the same 24 x 24 grid
@@ -86,19 +87,18 @@ def page(path, title, description, body, base="", css="", script="", current="",
 <a class="skip" href="#content">Skip to the content</a>
 <div class="top"><nav class="menubar wrap" aria-label="Website">
 <a class="brand" href="{base or './'}"><img src="{base}assets/icon.svg" alt="" width="26" height="26">Lavender Tracker</a>
-<span class="pages">{link('manual/', 'Manual')}{link('format.html', 'File format')}{link('contribute.html', 'Get involved')}<a href="{REPO}">GitHub</a></span>
+<span class="pages">{link('manual/', 'Manual')}{link('format.html', 'File format')}{link('source-code.html', 'Source code')}</span>
 <span class="gap"></span>
 <button class="tool theme" type="button" aria-label="Change the colours" title="Dark or light colours">{icon('theme')}</button>
-<a class="button default" href="{RELEASES}">Download</a>
+<a class="button default" href="{base or './'}#download">Download</a>
 </nav></div>
 <main id="content">
 {body}
 </main>
 <footer class="bottom"><div class="wrap">
 <div class="about"><h2>Lavender Tracker</h2><p>A free music tracker that explains itself. Open source under the MIT licence.</p><p>No cookies, no tracking.</p></div>
-<div><h2>Program</h2><ul><li><a href="{RELEASES}">Download</a></li><li><a href="{REPO}/releases">All versions</a></li><li><a href="{REPO}">Source code</a></li></ul></div>
+<div><h2>Program</h2><ul><li><a href="{base or './'}#download">Download</a></li><li><a href="{base}source-code.html">Source code</a></li><li><a href="{base}licence.html">Licence and credits</a></li></ul></div>
 <div><h2>Learn</h2><ul><li><a href="{base}manual/">Manual</a></li><li><a href="{base}manual/first-song.html">Your first beat</a></li><li><a href="{base}manual/shortcuts.html">Keyboard shortcuts</a></li><li><a href="{base}format.html">File format</a></li></ul></div>
-<div><h2>Project</h2><ul><li><a href="{base}contribute.html">Get involved</a></li><li><a href="{REPO}/issues">Report a problem</a></li><li><a href="{base}licence.html">Licence and credits</a></li></ul></div>
 </div></footer>
 </body>
 </html>
@@ -158,13 +158,10 @@ def shot(name, alt):
 # --------------------------------------------------------------- front page ---
 
 def player():
-    order, row, channel = 2, 6, 2  # a cell that uses all four columns
-    rows_played = []
-    for p in demo["patterns"]:
-        # Effects B and C end a pattern early.
-        ends = [c[0] + 1 for c in p["cells"] if c[5][:1] in ("B", "C")]
-        p["played"] = min(ends + [p["rows"]])
-        rows_played.append(p["played"])
+    # Start at a cell that uses all four columns, as far to the left as there is one.
+    channel, order, row = min((c[1], o, c[0]) for o, p in enumerate(demo["orders"]) for c in demo["patterns"][p]["cells"] if all(c[2:]))
+    if not artist:
+        order, row, channel = 2, 6, 2
     write("assets/demo.json", json.dumps(demo, ensure_ascii=False, separators=(",", ":")))
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", export / "demo.wav", "-map_metadata", "-1", "-c:a", "libmp3lame", "-q:a", "3", out / "assets/demo.mp3"], check=True)
 
@@ -184,6 +181,7 @@ def player():
     blocks = "".join(
         f'<button type="button" style="--chip:var(--chip-{p})"{" aria-current=true" if i == order else ""}>{html.escape(demo["patterns"][p]["name"])}<small>no. {p}{f" · used {uses[p]}×" if uses[p] > 1 else ""}</small></button>'
         for i, p in enumerate(demo["orders"]))
+    about = f'This is "{html.escape(demo["title"])}" by {html.escape(artist)}, opened in the program.' if artist else "This is the demo song that comes with the program."
     note, ins, vol, fx = cells[row, channel]
     said = lambda css, code, title, text: f'<p><span class="mono {css}">{code}</span><b>{title}</b><br>{html.escape(text)}</p>'
     helper = (said("note", note, "Note", demo["notes"][note]) + said("ins", ins, "Instrument", f'Played by "{demo["instruments"][int(ins) - 1]}".')
@@ -192,21 +190,21 @@ def player():
 <div class="toolbar">
 <button class="tool play" type="button"><span class="off">{icon('play')}Play the song</span><span class="on">{icon('pause')}Pause</span></button>
 <button class="tool follow" type="button" aria-pressed="true" title="Follow: scroll along with the music">{icon('follow')}Follow</button>
-<span class="line"></span><span class="name">{html.escape(demo['title'])}</span>
+<span class="line"></span><span class="name">{html.escape(demo['title'])}{f" <span class=dim>by {html.escape(artist)}</span>" if artist else ""}</span>
 <span class="gap"></span><time>0:00</time>
 <label class="tool" title="Volume">{icon('volume')}<input class="volume" type="range" min="0" max="100" value="70" aria-label="Volume"></label>
 </div>
 <div class="parts">
 <div class="left">
 <div class="orders" role="group" aria-label="Song order">{blocks}</div>
-<div class="grid" tabindex="0" role="grid" aria-readonly="true" aria-label="Pattern of the demo song. Move with the arrow keys. The space bar plays.">
+<div class="grid" tabindex="0" role="grid" aria-readonly="true" aria-label="Pattern of the song. Move with the arrow keys. The space bar plays.">
 <table role="presentation"><thead><tr><th scope="col">Row</th>{head}</tr></thead><tbody>
 {body}</tbody></table></div>
 </div>
 <div class="helper"><div class="dock-title">Helper</div>
-<div class="card" aria-live="polite"><p class="place">Row {row} (bar {row // 16 + 1}, beat {row % 16 // 4 + 1}), channel {channel + 1}, {demo['channels'][channel]}</p><div class="cell">{helper}</div></div></div>
+<div class="card" aria-live="polite"><p class="place">Row {row} (bar {row // 16 + 1}, beat {row % 16 // 4 + 1}), channel {channel + 1}{html.escape(', ' + demo['channels'][channel]) if demo['channels'][channel] else ''}</p><div class="cell">{helper}</div></div></div>
 </div>
-<div class="statusbar"><span>This is the demo song that comes with the program. Click any cell to have it explained.</span><span class="where dim">Pattern {number}, row {row}</span></div>
+<div class="statusbar"><span>{about} Click any cell to have it explained.</span><span class="where dim">Pattern {number}, row {row}</span></div>
 <audio src="assets/demo.mp3" preload="none"></audio>
 </div>"""
 
@@ -313,10 +311,12 @@ def volume_commands():
 
 
 def fill(name, extra=None):
-    values = {"repo": REPO, "releases": RELEASES, **(extra or {})}
+    values = extra or {}
     s = (HERE / "pages" / name).read_text()
+    s = s.replace("{{windows}}", values.get("windows", ""))
     s = re.sub(r"\{\{icon:([a-z]+)\}\}", lambda m: icon(m[1]), s)
     s = re.sub(r"\{\{shot:([a-z]+)\|([^}]+)\}\}", lambda m: shot(m[1], m[2]), s)
+    values["song"] = (f'<p>The song on the front page is "{html.escape(demo["title"])}" by {html.escape(artist)}. It does not come with the program.</p>\n' if artist else "")
     return re.sub(r"\{\{([a-z-]+)\}\}", lambda m: values[m[1]], s)
 
 
@@ -342,23 +342,49 @@ def examples():
             "read-example": source("read_lavender.py"), "write-example": source("write_lavender.py")}
 
 
+def downloads():
+    """The files in the folder "download", which visitors get straight from the website."""
+    version, folder = data["version"], out / "download"
+    names = {
+        "setup": f"LavenderTracker-{version}-windows-x64-setup.exe",
+        "zip": f"LavenderTracker-{version}-windows-x64.zip",
+        "deb": f"lavendertracker_{version}_amd64.deb",
+        "appimage": f"LavenderTracker-{version}-linux-x86_64.AppImage",
+        "source": f"lavendertracker-{version}-source.tar.gz",
+    }
+    present = {f.name for f in folder.iterdir()} - {"SHA256SUMS.txt"}
+    if strange := present - set(names.values()):
+        sys.exit(f"The folder download should only have the files of version {version}, but has {', '.join(sorted(strange))}")
+    if names["setup"] not in present:
+        del names["setup"]
+    if missing := set(names.values()) - present:
+        sys.exit(f"The folder download lacks {', '.join(sorted(missing))}")
+    write("download/SHA256SUMS.txt", "".join(f"{hashlib.sha256((folder / n).read_bytes()).hexdigest()}  {n}\n" for n in sorted(names.values())))
+    values = {"version": version, "windows": (HERE / "pages" / ("windows-setup.html" if "setup" in names else "windows-zip.html")).read_text()}
+    for key, name in names.items():
+        values[key] = f"download/{name}"
+        values[f"{key}-name"] = name
+        values[f"{key}-size"] = f"{(folder / name).stat().st_size / 1e6:.0f} MB"
+    return values
+
+
 def main_program():
     (out / "assets").mkdir(parents=True, exist_ok=True)
     theme()
     pictures()
     page("index.html", "Lavender Tracker: a free music tracker that explains itself",
          "Make music by filling in a grid. A free, open source music tracker for Windows and Linux, made for people who have never used one.",
-         fill("index.html", {"player": player(), "sounds": sound_groups(), "sound-count": str(len(data["sounds"]))}),
+         fill("index.html", {"player": player(), "sounds": sound_groups(), "sound-count": str(len(data["sounds"])), **downloads()}),
          script='\n<script type="module" src="assets/player.js"></script>')
     manual()
     reading = lambda body: f'<div class="wrap reader wide-text"><article class="paper">{anchors(body)}</article>{on_this_page(body)}</div>'
     page("format.html", "The .lavender file format", "Specification of the .lavender song format, version 1, with example files and scripts in Python.",
          reading(fill("format.html", {**examples(), "volume-commands": volume_commands()})), current="format.html")
-    page("contribute.html", "Get involved", "How to report problems, improve the manual, build Lavender Tracker yourself and send changes.",
-         reading(fill("contribute.html")), current="contribute.html")
+    page("source-code.html", "Source code", "Download the source code of Lavender Tracker, build it yourself and find your way in it.",
+         reading(fill("source-code.html", downloads())), current="source-code.html")
     page("licence.html", "Licence and credits", "Lavender Tracker is free software under the MIT licence. Its sounds may be used in any music.",
          reading(fill("licence.html", {"licence": html.escape((main / "LICENSE").read_text().strip())})))
-    # GitHub shows this one at any address, so its links must be complete.
+    # This one is shown at any address, so its links must be complete.
     page("404.html", "Page not found", "There is no page at this address.", f'<div class="wrap" style="padding-top:40px;padding-bottom:80px"><article class="paper">{fill("404.html")}</article></div>', listed=False)
     path = "/" + SITE.split("/", 3)[3]
     lost = (out / "404.html").read_text()

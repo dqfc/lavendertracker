@@ -5,7 +5,7 @@
     <p>Lavender Tracker is a free music tracker for Windows and Linux, made for people who have never used one. It follows Impulse Tracker, Schism Tracker and OpenMPT, and explains every part of itself while you work.</p>
   </div>
   <div class="actions">
-    <a class="button default big" href="{{releases}}">{{icon:download}}Download</a>
+    <a class="button default big" href="#download">{{icon:download}}Download</a>
     <a class="button big" href="manual/first-song.html">Make a first beat</a>
     <small>Free and open source. No account.</small>
   </div>
@@ -89,16 +89,19 @@
 
 <section id="download">
   <h2>Download</h2>
-  <p>All files are on the releases page on GitHub. The program is the same in each of them.</p>
+  <p>This is version {{version}}. The program is the same in each file.</p>
   <ul class="downloads">
-    <li class="card"><b>Windows 10 and 11</b><span>The <code>.zip</code> file. Extract the whole folder, then start <code>lavendertracker.exe</code>.</span></li>
-    <li class="card"><b>Ubuntu, Debian, Linux Mint</b><span>The <code>.deb</code> file, for Ubuntu 22.04, Debian 12 or newer. Install it with <code>sudo apt install ./lavendertracker_*.deb</code>.</span></li>
-    <li class="card"><b>Any other Linux</b><span>The <code>.AppImage</code> file, for systems from 2022 or newer. Make it executable, then start it.</span></li>
+{{windows}}
+    <li class="card">
+      <div><b>Ubuntu, Debian, Linux Mint</b><span>For Ubuntu 22.04, Debian 12 or newer, 64-bit. In the folder with the file, run <code>sudo apt install ./{{deb-name}}</code>. It then appears in your applications menu.</span></div>
+      <div><a class="button default big" href="{{deb}}" download>{{icon:download}}Download .deb<small>{{deb-size}}</small></a></div>
+    </li>
+    <li class="card">
+      <div><b>Any other Linux</b><span>For 64-bit systems from 2022 or newer. Make the file executable, in its properties or with <code>chmod +x</code>, then start it.</span></div>
+      <div><a class="button default big" href="{{appimage}}" download>{{icon:download}}Download .AppImage<small>{{appimage-size}}</small></a></div>
+    </li>
   </ul>
-  <div class="row">
-    <a class="button default big" href="{{releases}}">{{icon:download}}Go to the releases page</a>
-    <a class="button big" href="contribute.html#build">Build it yourself</a>
-  </div>
+  <p>You can also get the <a href="source-code.html">source code</a> and the <a href="download/SHA256SUMS.txt">checksums</a> of these files.</p>
 </section>
 
 <section id="questions">
@@ -106,18 +109,17 @@
   <details><summary>Is it really free?</summary><p>Yes. There is no paid version, no account and no advertising. It is open source under the <a href="licence.html">MIT licence</a>, so you may use, copy and change it, also commercially.</p></details>
   <details><summary>May I sell music that I make with it?</summary><p>Yes. Your music is yours. The built-in sounds may be used in any music without asking or naming anyone.</p></details>
   <details><summary>Do I need a piano keyboard, or to know music theory?</summary><p>Neither. Two rows of your computer keyboard work as the piano, and the program can mark the keys that sound good together. If you are curious, the manual has <a href="manual/music.html">a page of theory</a> that saves a lot of trial and error.</p></details>
-  <details><summary>Windows warns me about the program. Why?</summary><p>The program is not signed, because certificates for that cost money. Choose <b>More info</b>, then <b>Run anyway</b>. If you want to be sure that your download is the original, compare it with <code>SHA256SUMS.txt</code> on the releases page.</p></details>
-  <details><summary>Is there a version for macOS?</summary><p>No, and building it there has not been tried. The libraries it uses, Qt and SDL, do exist for macOS. If you get it to work, please <a href="contribute.html">tell us</a>.</p></details>
+  <details><summary>Windows warns me about the program. Why?</summary><p>The program is not signed, because certificates for that cost money. Choose <b>More info</b>, then <b>Run anyway</b>. If you want to be sure that your download is the original, compare it with the <a href="download/SHA256SUMS.txt">checksums</a>.</p></details>
+  <details><summary>Is there a version for macOS?</summary><p>No, and building it there has not been tried. The libraries it uses, Qt and SDL, do exist for macOS. The <a href="source-code.html">source code</a> is there if you want to try.</p></details>
   <details><summary>Can I load MP3, FLAC or OGG files as sounds?</summary><p>Yes, if the free program <a href="https://ffmpeg.org">ffmpeg</a> is installed. The <code>.deb</code> file brings it along. WAV files always work.</p></details>
 </section>
 
 <section id="open">
-  <h2>Open source, and glad of help</h2>
-  <p>You do not have to write code to help. Telling us where an explanation lost you is just as useful.</p>
+  <h2>Open source</h2>
+  <p>You can read how it works, change it, and pass your version on.</p>
   <div class="row">
-    <a class="button" href="{{repo}}/issues">Report a problem</a>
-    <a class="button" href="contribute.html">Get involved</a>
-    <a class="button" href="{{repo}}">Source code on GitHub</a>
+    <a class="button" href="source-code.html">Source code</a>
+    <a class="button" href="licence.html">Licence and credits</a>
   </div>
 </section>
 </div>

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Rebuilds the website from a checkout of the main branch:
 #   source/build.sh ../lavendertracker
+# The front page plays the program's demo song, or the one named in source/song/song.json.
 # On Ubuntu or Debian it needs:
 #   sudo apt install build-essential cmake qtbase5-dev libsdl2-dev xvfb ffmpeg python3-pil fonts-noto-core fonts-dejavu-core
 set -e
@@ -11,6 +12,10 @@ trap 'rm -rf "$work"' EXIT
 cmake -S "$site/source" -B "$work/build" -DLAVENDER_SOURCE="$main" > /dev/null
 cmake --build "$work/build" --target export -j"$(nproc)"
 mkdir "$work/export"
-QT_QPA_PLATFORM=xcb xvfb-run -a -s "-screen 0 1600x1000x24" "$work/build/export" "$work/export"
+song=
+if [ -f "$site/source/song/song.json" ]; then song=$site/source/song/$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["file"])' "$site/source/song/song.json"); fi
+QT_QPA_PLATFORM=xcb xvfb-run -a -s "-screen 0 1600x1000x24" "$work/build/export" "$work/export" ${song:+"$song"}
+version=$(sed -n 's/^project(.*VERSION \([0-9.]*\).*/\1/p' "$main/CMakeLists.txt")
+git -C "$main" archive --prefix="lavendertracker-$version/" -o "$site/download/lavendertracker-$version-source.tar.gz" HEAD
 python3 "$site/source/build.py" "$work/export" "$main" "$site"
 python3 "$site/source/check.py" "$site"
