@@ -196,7 +196,14 @@ void PatternView::paintEvent(QPaintEvent *)
         if (row == m_row) p.fillRect(0, y, right, m_rowH, mixedWith(t.accent, 34));
         p.setPen(row == m_row ? t.accent : beat ? t.text : t.dim);
         p.drawText(QRect(0, y, m_gutter - 8, m_rowH), Qt::AlignRight | Qt::AlignVCenter, QString::number(row));
+    }
 
+    // The channels scroll sideways, but never over the row numbers.
+    const QRect channels(m_gutter - 1, 0, w - m_gutter + 1, h);
+    p.setClipRect(channels);
+    for (int row = std::max(0, m_top); row < pat.rows(); ++row) {
+        const int y = rowY(row);
+        if (y >= h) break;
         for (int ch = firstCh; ch <= lastCh; ++ch) {
             const Cell &c = pat.at(row, ch);
             const int x = channelX(ch);
@@ -237,7 +244,9 @@ void PatternView::paintEvent(QPaintEvent *)
     for (int ch = firstCh; ch <= lastCh + 1; ++ch) p.drawLine(channelX(ch) - 1, 0, channelX(ch) - 1, bottom);
 
     // --- header, drawn last so that rows scroll underneath it ---
+    p.setClipping(false);
     p.fillRect(0, 0, w, m_header, t.panel);
+    p.setClipRect(channels);
     QFont small = font();
     small.setPointSizeF(std::max(7.0, font().pointSizeF() - 1.5));
     for (int ch = firstCh; ch <= lastCh; ++ch) {
@@ -287,7 +296,9 @@ void PatternView::paintEvent(QPaintEvent *)
         const float level = ch < int(m_levels.size()) ? m_levels[size_t(ch)] : 0;
         if (level > 0.003f) p.fillRect(x + 3, y, int(full * std::min(1.0f, std::sqrt(level))), 3, level > 1.2f ? t.warn : t.accent);
     }
+    p.setClipping(false);
     p.setPen(t.line);
+    p.drawLine(m_gutter - 1, 0, m_gutter - 1, bottom);
     p.drawLine(0, m_header - 1, w, m_header - 1);
     p.setFont(small);
     p.setPen(t.dim);

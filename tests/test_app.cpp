@@ -291,6 +291,25 @@ private slots:
         run("stop");
     }
 
+    // Channels that are scrolled half out of view must not cover the row numbers.
+    void rowNumbersStayReadable()
+    {
+        s->replaceSong(Song::makeEmpty(32, 64), {});
+        s->edit("test", ChangedAll, [](Song &x) {
+            for (int c = 0; c < 32; ++c) { x.channels[size_t(c)].name = "Channel"; for (int r = 0; r < 64; ++r) x.editPattern(0).at(r, c).note = kNoteMiddleC; }
+        });
+        v->setCursor(0, 31, NoteField);
+        QScrollBar *bar = v->horizontalScrollBar();
+        QVERIFY(bar->maximum() > bar->singleStep());
+        const auto numbers = [&] { return v->viewport()->grab(QRect(0, 0, v->cellRect(0, 0).x() + bar->value() - 1, v->viewport()->height())).toImage(); };
+        bar->setValue(0);
+        const QImage before = numbers();
+        for (int part : {1, 2, 3}) {
+            bar->setValue(bar->singleStep() * part / 4);
+            QCOMPARE(numbers(), before);
+        }
+    }
+
     void savingAndOpening()
     {
         s->replaceSong(makeDemoSong(), {});
