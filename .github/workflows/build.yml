@@ -55,6 +55,7 @@ jobs:
           install -Dm644 -t AppDir/usr/share/doc/lavendertracker packaging/licenses/*
           install -Dm644 LICENSE AppDir/usr/share/doc/lavendertracker/LICENSE.txt
           install -Dm644 resources/sounds/CREDITS.md AppDir/usr/share/doc/lavendertracker/sounds.md
+          install -Dm644 resources/songs/CREDITS.md AppDir/usr/share/doc/lavendertracker/songs.md
           get() { curl -fsSL --retry 3 -o "$1" "https://github.com/linuxdeploy/$2/releases/download/$3/$1"; chmod +x "$1"; }
           get linuxdeploy-x86_64.AppImage linuxdeploy 1-alpha-20251107-1
           get linuxdeploy-plugin-qt-x86_64.AppImage linuxdeploy-plugin-qt 1-alpha-20250213-1
@@ -195,6 +196,7 @@ jobs:
           cp packaging/licenses/* "$name/licenses"
           cp LICENSE "$name/licenses/LICENSE.txt"
           cp resources/sounds/CREDITS.md "$name/licenses/sounds.md"
+          cp resources/songs/CREDITS.md "$name/licenses/songs.md"
           find "$name" -type f
           7z a -bso0 "$name.zip" "$name"
           cmake -DFOLDER="$name" -DVERSION="$version" -P packaging/installer.cmake

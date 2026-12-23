@@ -16,6 +16,12 @@ Comment:
  The makers placed these recordings in the public domain. The file sounds.md
  in this folder lists every one of them.
 
+Files: resources/songs/*
+Copyright: zaiko of torment; 1998 dalezy; 2010 ko0x; 2003 LHS; rez and kenet
+License: none-stated
+ These songs belong to their composers. No licence for them is known. The file
+ songs.md in this folder names every one of them.
+
 Files: SDL2/*
 Copyright: 1997-2025 Sam Lantinga <slouken@libsdl.org>
 License: Zlib

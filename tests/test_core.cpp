@@ -1,5 +1,6 @@
 // Tests of everything without a window: the song, the player and the files.
 #include "core/demo_song.h"
+#include "io/demo_songs.h"
 #include "core/effects.h"
 #include "core/sample_ops.h"
 #include "core/starter_sounds.h"
@@ -198,6 +199,29 @@ private slots:
         for (float v : out) QVERIFY(std::isfinite(v) && std::abs(v) <= 1.0f);
         for (double t = 0; t + 4 < len.seconds; t += 4) QVERIFY2(loudness(out, t, t + 4) > 0.01, qPrintable(QString("silent at %1 s").arg(t)));
         QVERIFY(!player.isPlaying());
+    }
+
+    void songsByOthersPlayCleanly()
+    {
+        QCOMPARE(int(demoSongs().size()), 5);
+        for (const DemoSong &info : demoSongs()) {
+            const auto s = std::make_shared<Song>(loadDemoSong(info));
+            QCOMPARE(s->title, QString(info.title));
+            QVERIFY(s->message.contains(info.composer));
+            QCOMPARE(s->numChannels(), info.channels);
+            const auto len = Player::measure(s);
+            QVERIFY2(std::abs(len.seconds - info.seconds) < 1, qPrintable(QString("%1: %2 s").arg(info.id).arg(len.seconds)));
+            Player player;
+            player.setSong(s);
+            player.playSong();
+            const auto out = play(player, 20);
+            for (float v : out) QVERIFY(std::isfinite(v) && std::abs(v) <= 1.0f);
+            for (double t = 0; t < 20; t += 4) QVERIFY2(loudness(out, t, t + 4) > 0.01, qPrintable(QString("%1 is silent at %2 s").arg(info.id).arg(t)));
+            // What we show is the name from the list, everywhere.
+            for (const auto &i : s->instruments) QVERIFY(!i->name.contains("porncop"));
+            // It survives being saved as one's own.
+            QCOMPARE(Files::loadSong(Files::toLavender(*s)).song->patterns.size(), s->patterns.size());
+        }
     }
 
     void starterSoundsAreHeard()

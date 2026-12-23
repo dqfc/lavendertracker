@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/songs">
+        <file>black-squadron.xm</file>
+        <file>caramel-condition.xm</file>
+        <file>knas.xm</file>
+        <file>reloaded-keygen-1.xm</file>
+        <file>unreeeal-superhero-3.xm</file>
+    </qresource>
+</RCC>

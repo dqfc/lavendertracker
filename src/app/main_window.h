@@ -23,6 +23,7 @@ class Session;
 class SongPage;
 class SoundPage;
 class Tutorial;
+struct DemoSong;
 class QDockWidget;
 class QLabel;
 class QMenu;
@@ -59,6 +60,7 @@ public:
     void openManual(const QString &page);
     void startTour();
     void openDemo();
+    void openDemo(const DemoSong &info);         // one by another musician
 
     Session *session() const { return m_session; }
     Commands *commands() const { return m_commands; }

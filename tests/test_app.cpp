@@ -12,6 +12,7 @@
 #include "app/theme.h"
 #include "app/tutorial.h"
 #include "core/demo_song.h"
+#include "io/demo_songs.h"
 #include "core/starter_sounds.h"
 #include "io/files.h"
 
@@ -62,7 +63,7 @@ class TestApp : public QObject {
 
     const Cell &cell(int row, int ch) { return s->song().pattern(s->pattern())->at(row, ch); }
     void key(int k, Qt::KeyboardModifiers m = Qt::NoModifier) { QTest::keyClick(v, Qt::Key(k), m); }
-    void run(const char *id) { c->action(id)->trigger(); }
+    void run(const QString &id) { c->action(id)->trigger(); }
     void addSound(const Instrument &ins) { m_window->findChild<InstrumentPanel *>()->addInstrument(ins); }
 
 private slots:
@@ -289,6 +290,16 @@ private slots:
         run("play-pattern");
         QCOMPARE(s->position().mode, PlayMode::Pattern);
         run("stop");
+    }
+
+    void songsByOthers()
+    {
+        for (const DemoSong &d : demoSongs()) {
+            run(QString("demo-%1").arg(d.id));
+            QCOMPARE(s->song().title, QString(d.title));
+            QVERIFY(m_window->windowTitle().contains(d.title));
+            QVERIFY(!s->isModified() && s->path().isEmpty());
+        }
     }
 
     // Channels that are scrolled half out of view must not cover the row numbers.

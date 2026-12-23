@@ -1,5 +1,7 @@
 Lavender Tracker itself is free software under the MIT licence (LICENSE.txt).
 Its recorded sounds are in the public domain; sounds.md says who made them.
+The songs by other musicians belong to their composers and are not covered by
+the MIT licence; songs.md names them.
 
 It is distributed together with these libraries:
 

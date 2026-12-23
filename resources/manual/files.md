@@ -36,4 +36,6 @@ Lavender Tracker opens the four classic formats:
 
 Thousands of such songs can be downloaded for free, for example from the Mod Archive (modarchive.org). Looking inside songs you like is one of the best ways to learn.
 
+Five songs by other musicians come with the program, under **File, Songs by other musicians**. Two of them get by with only 4 channels. They belong to their composers: learn from them, but ask before you use them, or parts of them, in something of your own.
+
 Opened songs are never changed. When you save, you get a new .lavender file. Songs that rely on plug-ins or on special features of OpenMPT will not sound the same here.

@@ -7,6 +7,7 @@
 set(doc_dir ${CMAKE_INSTALL_DATADIR}/doc/lavendertracker)
 install(FILES packaging/copyright DESTINATION ${doc_dir} COMPONENT deb EXCLUDE_FROM_ALL)
 install(FILES resources/sounds/CREDITS.md DESTINATION ${doc_dir} RENAME sounds.md COMPONENT deb EXCLUDE_FROM_ALL)
+install(FILES resources/songs/CREDITS.md DESTINATION ${doc_dir} RENAME songs.md COMPONENT deb EXCLUDE_FROM_ALL)
 set(CPACK_INSTALL_CMAKE_PROJECTS
   "${CMAKE_BINARY_DIR};${PROJECT_NAME};ALL;/"
   "${CMAKE_BINARY_DIR};${PROJECT_NAME};deb;/")

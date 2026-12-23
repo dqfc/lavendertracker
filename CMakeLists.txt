@@ -54,9 +54,10 @@ add_library(lavender_core STATIC
   src/core/starter_sounds.cpp src/core/demo_song.cpp
   src/engine/player.cpp
   src/io/lavender_format.cpp src/io/it_format.cpp src/io/other_formats.cpp src/io/wav.cpp
-  src/io/recorded_sounds.cpp
+  src/io/recorded_sounds.cpp src/io/demo_songs.cpp
   resources/sounds/sounds_keys.qrc resources/sounds/sounds_strings.qrc
-  resources/sounds/sounds_wind.qrc resources/sounds/sounds_percussion.qrc)
+  resources/sounds/sounds_wind.qrc resources/sounds/sounds_percussion.qrc
+  resources/songs/songs.qrc)
 target_link_libraries(lavender_core PUBLIC Qt${QT_VERSION_MAJOR}::Core)
 target_include_directories(lavender_core PUBLIC src)
 

@@ -22,4 +22,4 @@ Make the file executable (in its properties, or with `chmod +x`) and start it. I
 
 It does not support plug-ins (VST) or MIDI. To load MP3, FLAC or OGG files as sounds, the free program [ffmpeg](https://ffmpeg.org) must be installed; the `.deb` file brings it along. WAV files always work.
 
-Lavender Tracker is free software under the MIT licence. The recordings are in the public domain; `sounds.md` among the licence files says who made them.
+Lavender Tracker is free software under the MIT licence. The recordings are in the public domain; `sounds.md` among the licence files says who made them. The songs by other musicians belong to their composers, whom `songs.md` names, and are not covered by the MIT licence.

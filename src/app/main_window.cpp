@@ -3,6 +3,7 @@
 #include "../core/demo_song.h"
 #include "../core/effects.h"
 #include "../core/starter_sounds.h"
+#include "../io/demo_songs.h"
 #include "../io/files.h"
 #include "commands.h"
 #include "dialogs.h"
@@ -299,6 +300,10 @@ void MainWindow::defineCommands()
     c.add("export-wav", g, "Export as a sound file...", "Turns the song into a WAV file that anyone can listen to.", "Ctrl+Shift+E", "=", [this] { ExportDialog(m_session, this).exec(); });
     c.add("export-it", g, "Save a copy for other trackers...", "Writes an Impulse Tracker (.it) file, which OpenMPT, Schism Tracker and many others can open.", "", "", [this] { exportIt(); });
     c.add("demo", g, "Open the demo song", "A finished song to listen to, take apart and learn from.", "", "", [this] { if (maybeSave()) openDemo(); });
+    for (const DemoSong &d : demoSongs())
+        c.add(QString("demo-%1").arg(d.id), g, QString("Open \"%1\" by %2").arg(d.title, d.composer),
+              QString("%1 %2 channels, %3:%4 long.").arg(d.about).arg(d.channels).arg(d.seconds / 60).arg(d.seconds % 60, 2, 10, QChar('0')),
+              "", "", [this, d] { if (maybeSave()) openDemo(d); });
     c.add("quit", g, "Quit", "Closes the program. You are asked first if there is anything unsaved.", "Ctrl+Q", "=", [this] { close(); });
 
     // --- Edit ---
@@ -439,10 +444,13 @@ void MainWindow::defineCommands()
     c.add("effect-list", g, "List of effects", "The manual page that explains every effect.", "", "", [this] { openManual("effect-list"); });
     c.add("save-manual", g, "Save the manual as a web page...", "For reading on a phone or tablet, or for printing.", "", "", [this] { saveManual(); });
     c.add("about", g, "About Lavender Tracker", "The version, and thanks.", "", "", [this] {
+        QStringList composers;
+        for (const DemoSong &d : demoSongs()) composers << d.composer;
         QMessageBox::about(this, "About Lavender Tracker", QString("<h3>Lavender Tracker %1</h3><p>A music tracker for people who have never used one, and for those who have.</p>"
                            "<p>It follows in the footsteps of Impulse Tracker, Schism Tracker and OpenMPT. You may use all built-in sounds freely in your own music, also in music you sell.</p>"
                            "<p>The sounds called <i>real</i> are recordings that their makers gave to everyone: the VCSL and VSCO 2 collections by Versilian Studios, and Virtuosity Drums, played by Austin McMahon. All others, and the demo song, are made by the program itself.</p>"
-                           "<p>Lavender Tracker is free software under the MIT licence.</p>").arg(QApplication::applicationVersion()));
+                           "<p>The songs by other musicians in the File menu belong to their composers: %2.</p>"
+                           "<p>Lavender Tracker is free software under the MIT licence, except for those songs.</p>").arg(QApplication::applicationVersion(), composers.join(", ")));
     });
 }
 
@@ -464,7 +472,11 @@ void MainWindow::buildMenus()
     fill(file, {"new", "open"});
     m_recent = file->addMenu("Open recent");
     connect(m_recent, &QMenu::aboutToShow, this, &MainWindow::fillRecent);
-    fill(file, {"demo", "", "save", "save-as", "", "export-wav", "export-it", "", "preferences", "", "quit"});
+    fill(file, {"demo"});
+    QMenu *songs = file->addMenu("Songs by other musicians");
+    songs->setToolTipsVisible(true);
+    for (const DemoSong &d : demoSongs()) songs->addAction(m_commands->action(QString("demo-%1").arg(d.id)));
+    fill(file, {"", "save", "save-as", "", "export-wav", "export-it", "", "preferences", "", "quit"});
     fill(menu("&Edit"), {"undo", "redo", "", "cut", "copy", "paste", "paste-gaps", "duplicate", "select-all", "", "clear", "insert-row", "insert-row-all", "remove-row", "remove-row-all"});
     QMenu *notes = menu("&Notes");
     fill(notes, {"write-mode", "", "choose-effect", "chord", "repeat-every", "echo", "", "note-off", "note-cut", "note-fade", "",
@@ -873,6 +885,13 @@ void MainWindow::openDemo()
     m_session->replaceSong(makeDemoSong(), {});
     showPage(m_patternPage);
     say(QString("The demo song. Press %1 to listen, then look around: the Helper on the right explains every cell.").arg(m_commands->keyText("play-song")));
+}
+
+void MainWindow::openDemo(const DemoSong &info)
+{
+    m_session->replaceSong(loadDemoSong(info), {});
+    showPage(m_patternPage);
+    say(QString("\"%1\" by %2. Press %3 to listen.").arg(info.title, info.composer, m_commands->keyText("play-song")));
 }
 
 // ---------------------------------------------------- safety copies ---
