@@ -313,7 +313,7 @@ private slots:
             QTest::keyClick(list, Qt::Key_Space);
             QVERIFY(s->isPlayingExample());
             QCOMPARE(listen->text(), QString("Stop"));
-            list->setCurrentItem(list->topLevelItem(2));
+            list->setCurrentItem(list->topLevelItem(3));
             QVERIFY(s->isPlayingExample());
             QCOMPARE(QString(d.chosen().id), QString("black-squadron"));
             QCOMPARE(s->position().mode, PlayMode::Stopped);

@@ -95,7 +95,7 @@ Start the program and choose **Take the guided tour**. It builds a first beat wi
 - **Enter** in the pattern opens a list of all effects, with explanations, sliders and a Listen button. Nobody has to learn hexadecimal codes.
 - **F1** opens the manual: 20 pages, from "What is a tracker?" to recipes and a glossary.
 - **Ctrl+F** finds commands, effects, sounds and manual pages by what you type.
-- **File, Open demo songs** lists six finished songs to listen to and take apart. The first has notes on how it was made.
+- **File, Open demo songs** lists seven finished songs to listen to and take apart. The first has notes on how it was made.
 
 ## Keys
 
@@ -164,7 +164,7 @@ GitHub builds and tests every push for Linux and Windows (`.github/workflows/bui
 
 Lavender Tracker is free software under the [MIT licence](LICENSE), except for the songs in `resources/songs`.
 
-Those five songs belong to their composers: zaiko of torment, dalezy, ko0x, LHS, and rez and kenet. We found no licence for them, so ask the composer before you use one elsewhere. If you made one of them and do not want it here, tell us and we will take it out. The [credits](resources/songs/CREDITS.md) name them all.
+"dragon atlas" by radix is in the public domain. The other five songs belong to their composers: zaiko of torment, dalezy, ko0x, LHS, and rez and kenet. We found no licence for them, so ask the composer before you use one elsewhere. If you made one of them and do not want it here, tell us and we will take it out. The [credits](resources/songs/CREDITS.md) name them all.
 
 The recorded sounds in `resources/sounds` were made by other people and are in the public domain (CC0). They come from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL), [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums). Thank you! The [full list](resources/sounds/CREDITS.md) names every file. All other sounds are computed by the program. You may use any of them in your music, also commercially, without asking or naming anyone.
 

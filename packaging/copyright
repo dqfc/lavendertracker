@@ -22,6 +22,11 @@ License: none-stated
  These songs belong to their composers. No licence for them is known. The file
  songs.md in this folder names every one of them.
 
+Files: resources/songs/dragon-atlas.xm
+Copyright: none
+License: public-domain
+ "dragon atlas" by radix is in the public domain.
+
 Files: SDL2/*
 Copyright: 1997-2025 Sam Lantinga <slouken@libsdl.org>
 License: Zlib

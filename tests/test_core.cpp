@@ -203,12 +203,12 @@ private slots:
 
     void demoSongsPlayCleanly()
     {
-        QCOMPARE(int(demoSongs().size()), 6);
-        QVERIFY(demoSongs()[0].ours);
+        QCOMPARE(int(demoSongs().size()), 7);
+        QCOMPARE(int(demoSongs()[0].rights), int(DemoSong::Ours));
         for (const DemoSong &info : demoSongs()) {
             const auto s = std::make_shared<Song>(loadDemoSong(info));
             QCOMPARE(s->title, QString(info.title));
-            QVERIFY(info.ours || s->message.contains(info.composer));
+            QVERIFY(info.rights == DemoSong::Ours || (s->message.contains(info.composer) && s->message.contains(info.terms())));
             QCOMPARE(s->numChannels(), info.channels);
             const auto len = Player::measure(s);
             QVERIFY2(std::abs(len.seconds - info.seconds) < 1, qPrintable(QString("%1: %2 s").arg(info.id).arg(len.seconds)));

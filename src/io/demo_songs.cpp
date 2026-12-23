@@ -10,7 +10,8 @@ static void openResources() { Q_INIT_RESOURCE(songs); }
 const std::vector<DemoSong> &demoSongs()
 {
     static const std::vector<DemoSong> list = {
-        {"lavender-fields", "Lavender Fields", "Lavender Tracker", 10, 71, "The best one to start with. Its notes, on the Mixer page, tell you what to look at.", true},
+        {"lavender-fields", "Lavender Fields", "Lavender Tracker", 10, 71, "The best one to start with. Its notes, on the Mixer page, tell you what to look at.", DemoSong::Ours},
+        {"dragon-atlas", "dragon atlas", "radix", 16, 147, "Channel 7 turns single notes into chords: its effect J jumps between three notes very quickly.", DemoSong::PublicDomain},
         {"knas", "knas", "zaiko of torment", 4, 92, "Shows how full a song can sound with only 4 channels."},
         {"black-squadron", "Black Squadron", "dalezy", 8, 31, "A short tune that goes round and round, made of tiny sounds."},
         {"caramel-condition", "caramel condition", "ko0x", 32, 181, "A long song with many layers. Scroll sideways to see all of its channels."},
@@ -20,9 +21,19 @@ const std::vector<DemoSong> &demoSongs()
     return list;
 }
 
+QString DemoSong::terms() const
+{
+    switch (rights) {
+    case Ours: return {};
+    case PublicDomain: return "This song is in the public domain, so you may use it in something of your own.";
+    case Composers: break;
+    }
+    return QString("This song belongs to %1. Learn from it, but ask before you use it, or parts of it, in something of your own.").arg(composer);
+}
+
 Song loadDemoSong(const DemoSong &info)
 {
-    if (info.ours) return makeDemoSong();
+    if (info.rights == DemoSong::Ours) return makeDemoSong();
     static const bool once = (openResources(), true);
     Q_UNUSED(once);
     QFile f(QString(":/songs/%1.xm").arg(info.id));
@@ -35,7 +46,6 @@ Song loadDemoSong(const DemoSong &info)
         if (!song.title.trimmed().isEmpty() && song.title != info.title && song.instrument(i)->name.contains(song.title.trimmed()))
             song.editInstrument(i).name = info.title;
     song.title = info.title;
-    song.message = QString("\"%1\" by %2.\n\n%3\n\nThis song belongs to its composer. Look around in it and learn from it, but ask before you use it, "
-                           "or parts of it, in something of your own.").arg(info.title, info.composer, info.about);
+    song.message = QString("\"%1\" by %2.\n\n%3\n\n%4").arg(info.title, info.composer, info.about, info.terms());
     return song;
 }

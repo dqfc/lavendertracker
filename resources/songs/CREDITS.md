@@ -1,10 +1,12 @@
 # Who made these songs
 
-These songs were made by musicians of the tracker scene. They belong to their composers and are **not covered by the
-MIT licence** of the program. We found no licence for them, so ask the composer before you use one in something of
-your own. If you made one of them and do not want it here, tell us and we will take it out.
-
+These songs were made by musicians of the tracker scene. They are **not covered by the MIT licence** of the program.
 The files are unchanged.
+
+"dragon atlas" (dragon-atlas.xm) by radix, 2013, is in the public domain. You may use it in something of your own.
+
+The others belong to their composers. We found no licence for them, so ask the composer before you use one in something
+of your own. If you made one of them and do not want it here, tell us and we will take it out.
 
 | File | Song | Composer | Year |
 |---|---|---|---|

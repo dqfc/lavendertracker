@@ -40,6 +40,6 @@ Opened songs are never changed. When you save, you get a new .lavender file. Son
 
 ## Demo songs
 
-**File, Open demo songs** shows a list of six finished songs. Press Space, or the button **Listen**, to hear the selected one without closing the song you are working on. Press Enter to open it.
+**File, Open demo songs** shows a list of seven finished songs. Press Space, or the button **Listen**, to hear the selected one without closing the song you are working on. Press Enter to open it.
 
-Start with *Lavender Fields*: it was made for this program, and its notes tell you what to look at. The other five are by other musicians, and two of them get by with only 4 channels. They belong to their composers: learn from them, but ask before you use them, or parts of them, in something of your own.
+Start with *Lavender Fields*: it was made for this program, and its notes tell you what to look at. The others are by other musicians, and two of them get by with only 4 channels. *dragon atlas* is in the public domain, so you may use it in something of your own. The remaining five belong to their composers: learn from them, but ask before you use them, or parts of them.

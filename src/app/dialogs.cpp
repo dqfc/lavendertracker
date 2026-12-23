@@ -490,8 +490,8 @@ const DemoSong &DemoSongsDialog::chosen() const { return demoSongs()[size_t(std:
 void DemoSongsDialog::select()
 {
     const DemoSong &d = chosen();
-    m_about->setText(d.ours ? QString(d.about) : QString("%1<br>%2").arg(QString(d.about).toHtmlEscaped(),
-                     span(Theme::current().dim, QString("This song belongs to %1. Learn from it, but ask before you use it in something of your own.").arg(d.composer))));
+    const QString terms = d.terms();
+    m_about->setText(QString(d.about).toHtmlEscaped() + (terms.isEmpty() ? QString() : "<br>" + span(Theme::current().dim, terms)));
     if (m_listen->isChecked()) listen(true);   // go on with the new one
 }
 
