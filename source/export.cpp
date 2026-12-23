@@ -12,6 +12,7 @@
 #include "app/session.h"
 #include "app/theme.h"
 #include "core/demo_song.h"
+#include "io/demo_songs.h"
 #include "core/effects.h"
 #include "core/starter_sounds.h"
 #include "engine/player.h"
@@ -29,6 +30,7 @@
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <cstdio>
+#include <future>
 
 static void wait(int ms)
 {
@@ -134,27 +136,44 @@ int main(int argc, char **argv)
                 std::printf("  %s: %d frames, %d channel(s), %d Hz, loop %d\n", qPrintable(i->name), x.frames(), x.data ? x.data->channels : 0, x.c5speed, int(x.loop.mode));
         return 0;
     }
-    if (argc < 2 || argc > 3) { std::fprintf(stderr, "Usage: export <folder> [song]\n"); return 2; }
+    if (argc < 2) { std::fprintf(stderr, "Usage: export <folder> [song...]\n"); return 2; }
     QDir out(argv[1]);
     out.mkpath("shots");
 
-    Song shown = makeDemoSong();
-    const Song demo = shown;
-    if (argc == 3) {
-        const LoadResult r = Files::loadSong(QString::fromLocal8Bit(argv[2]));
-        if (!r.song) { std::fprintf(stderr, "Cannot open the song: %s\n", qPrintable(r.error)); return 1; }
-        shown = *r.song;
+    const Song demo = makeDemoSong();
+    std::vector<Song> shown;                   // the songs for the front page
+    for (int i = 2; i < argc; ++i) {
+        const LoadResult r = Files::loadSong(QString::fromLocal8Bit(argv[i]));
+        if (!r.song) { std::fprintf(stderr, "Cannot open the song %s: %s\n", argv[i], qPrintable(r.error)); return 1; }
+        shown.push_back(*r.song);
     }
+    if (shown.empty()) shown.push_back(demo);
     const QString songPath = out.filePath("lavender-fields.lavender");
     QString error = Files::writeFile(songPath, Files::toLavender(demo));
     Files::ExportOptions options;
     options.bits = 16;
     options.normalize = true;
-    if (error.isEmpty()) error = Files::exportWav(std::make_shared<Song>(shown), out.filePath("demo.wav"), options, [](double) { return true; });
+    QJsonArray songs;
+    int patterns = 0;
+    std::vector<std::future<QString>> recordings;
+    for (size_t i = 0; i < shown.size(); ++i)
+        recordings.push_back(std::async(std::launch::async, [&, i] {
+            return Files::exportWav(std::make_shared<Song>(shown[i]), out.filePath(QString("song-%1.wav").arg(i)), options, [](double) { return true; });
+        }));
+    for (size_t i = 0; i < shown.size(); ++i) {
+        const QString problem = recordings[i].get();
+        if (error.isEmpty()) error = problem;
+        songs.append(demoData(shown[i]));
+        patterns = std::max(patterns, int(shown[i].patterns.size()));
+    }
     if (!error.isEmpty()) { std::fprintf(stderr, "%s\n", qPrintable(error)); return 1; }
 
-    QJsonObject root{{"version", LAVENDER_VERSION}, {"demo", demoData(shown)}, {"own", argc == 2}};
-    root["theme"] = QJsonObject{{"light", themeColors(false, int(shown.patterns.size()))}, {"dark", themeColors(true, int(shown.patterns.size()))}};
+    QJsonObject root{{"version", LAVENDER_VERSION}, {"songs", songs}, {"own", argc == 2}};
+    root["theme"] = QJsonObject{{"light", themeColors(false, patterns)}, {"dark", themeColors(true, patterns)}};
+    QJsonArray others;                         // songs in the program that are not ours
+    for (const DemoSong &d : demoSongs())
+        if (d.rights != DemoSong::Ours) others.append(QJsonObject{{"title", d.title}, {"composer", d.composer}, {"free", d.rights == DemoSong::PublicDomain}});
+    root["others"] = others;
     QJsonArray sounds;
     for (const StarterSound &s : starterSounds())
         sounds.append(QJsonObject{{"id", s.id}, {"name", s.name}, {"category", s.category}, {"text", s.description}});

@@ -18,11 +18,11 @@
 <link rel="icon" href="assets/icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="stylesheet" href="assets/theme.css?v=c7decdcc">
-<link rel="stylesheet" href="assets/widgets.css?v=b2bfbfb5">
-<link rel="stylesheet" href="assets/site.css?v=d12a1729">
+<link rel="stylesheet" href="assets/widgets.css?v=e71434e2">
+<link rel="stylesheet" href="assets/site.css?v=fe332ca9">
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <script type="module" src="assets/site.js?v=5bb9b81e"></script>
-<script type="module" src="assets/player.js?v=e7f39b11"></script>
+<script type="module" src="assets/player.js?v=8d17ba83"></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to the content</a>
@@ -47,11 +47,11 @@
   </div>
 </header>
 
-<div class="window demo" data-song="assets/demo.json?v=34db4a2e" data-order="24" data-pattern="5" data-row="2" data-channel="6">
+<div class="window demo" data-song="dragon-atlas">
 <div class="toolbar">
 <button class="tool play" type="button"><span class="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7 4v16l13-8z"/><path d="M4 5v14"/></svg>Play the song</span><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>Pause</span></button>
 <button class="tool follow" type="button" aria-pressed="true" title="Follow: scroll along with the music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><path fill="currentColor" stroke="none" d="m12 2 3 5H9zm0 20 3-5H9z"/></svg>Follow</button>
-<span class="line"></span><span class="name">dragon atlas <span class=dim>by radix</span></span>
+<span class="line"></span><select class="songs" aria-label="Song" title="Choose a song" autocomplete="off"><option value="dragon-atlas">dragon atlas by radix</option><option value="funky-stars">Funky Stars by Quazar of Sanxion</option></select>
 <span class="gap"></span><time>0:00</time>
 <label class="tool" title="Volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.500 9.500a4 4 0 0 1 0 5m2.500-8a8 8 0 0 1 0 11"/></svg><input class="volume" type="range" min="0" max="100" value="70" aria-label="Volume"></label>
 </div>
@@ -105,8 +105,8 @@
 <div class="helper"><div class="dock-title">Helper</div>
 <div class="card" aria-live="polite"><p class="place">Row 2 (bar 1, beat 1), channel 7</p><div class="cell"><p><span class="mono note">B-7</span><b>Note</b><br>Plays B in octave 7: 35 semitones above the sound&#x27;s original pitch.</p><p><span class="mono ins">01</span><b>Instrument</b><br>Played by &quot;radix/interpolm 2013&quot;.</p><p><span class="mono vol">v32</span><b>Volume column</b><br>Volume 32 of 64 (50%).</p><p><span class="mono fx">J72</span><b>Arpeggio (fake chord)</b><br>Fake chord: the note, then +7, then +2 semitones, very quickly.</p></div></div></div>
 </div>
-<div class="statusbar"><span>This is "dragon atlas" by radix, opened in the program. Click any cell to have it explained.</span><span class="where dim">Pattern 5, row 2</span></div>
-<audio src="assets/demo.mp3?v=d1d1ba0e" preload="none"></audio>
+<div class="statusbar"><span><span class="about">This is &quot;dragon atlas&quot; by radix, opened in the program.</span> Click any cell to have it explained.</span><span class="where dim">Pattern 5, row 2</span></div>
+<audio src="assets/songs/dragon-atlas.mp3" preload="none"></audio>
 </div>
 
 <section id="explains">
@@ -185,23 +185,23 @@
 
 <section id="download">
   <h2>Download</h2>
-  <p>This is version 1.0.0. The program is the same in each file.</p>
+  <p>This is version 1.0.1. The program is the same in each file.</p>
   <ul class="downloads">
     <li class="card">
-      <div><b>Windows 10 and 11</b><span>For 64-bit systems. Start the installer and follow it. Windows may warn you first: choose <b>More info</b>, then <b>Run anyway</b>. To use the program without installing it, take the <a href="download/LavenderTracker-1.0.0-windows-x64.zip" download>.zip file</a> (23 MB), extract the whole folder and start <code>lavendertracker.exe</code>.</span></div>
-      <div><a class="button default big" href="download/LavenderTracker-1.0.0-windows-x64-setup.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m-4.500-4 4.500 4.500L16.500 10M5 19h14"/></svg>Download installer<small>19 MB</small></a></div>
+      <div><b>Windows 10 and 11</b><span>For 64-bit systems. Start the installer and follow it. Windows may warn you first: choose <b>More info</b>, then <b>Run anyway</b>. To use the program without installing it, take the <a href="download/LavenderTracker-1.0.1-windows-x64.zip" download>.zip file</a> (23 MB), extract the whole folder and start <code>lavendertracker.exe</code>.</span></div>
+      <div><a class="button default big" href="download/LavenderTracker-1.0.1-windows-x64-setup.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m-4.500-4 4.500 4.500L16.500 10M5 19h14"/></svg>Download installer<small>19 MB</small></a></div>
     </li>
     <li class="card">
       <div><b>Ubuntu, Debian, Linux Mint</b><span>For Ubuntu 22.04, Debian 12 or newer, 64-bit. Run these commands once in a terminal, and new versions arrive with your system updates:</span>
 <pre class="wrap-text"><code>sudo wget -O /etc/apt/sources.list.d/dqfc.sources https://dqfc.github.io/lavendertracker/apt/dqfc.sources
 sudo apt update
 sudo apt install lavendertracker</code></pre>
-<span>Or download the file, and run <code>sudo apt install ./lavendertracker_1.0.0_amd64.deb</code> in its folder.</span></div>
-      <div><a class="button default big" href="download/lavendertracker_1.0.0_amd64.deb" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m-4.500-4 4.500 4.500L16.500 10M5 19h14"/></svg>Download .deb<small>11 MB</small></a></div>
+<span>Or download the file, and run <code>sudo apt install ./lavendertracker_1.0.1_amd64.deb</code> in its folder.</span></div>
+      <div><a class="button default big" href="download/lavendertracker_1.0.1_amd64.deb" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m-4.500-4 4.500 4.500L16.500 10M5 19h14"/></svg>Download .deb<small>11 MB</small></a></div>
     </li>
     <li class="card">
       <div><b>Any other Linux</b><span>For 64-bit systems from 2022 or newer. Make the file executable, in its properties or with <code>chmod +x</code>, then start it.</span></div>
-      <div><a class="button default big" href="download/LavenderTracker-1.0.0-linux-x86_64.AppImage" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m-4.500-4 4.500 4.500L16.500 10M5 19h14"/></svg>Download .AppImage<small>37 MB</small></a></div>
+      <div><a class="button default big" href="download/LavenderTracker-1.0.1-linux-x86_64.AppImage" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m-4.500-4 4.500 4.500L16.500 10M5 19h14"/></svg>Download .AppImage<small>37 MB</small></a></div>
     </li>
   </ul>
   <p>You can also get the <a href="source-code.html">source code</a> and the <a href="download/SHA256SUMS.txt">checksums</a> of these files.</p>

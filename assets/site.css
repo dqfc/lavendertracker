@@ -83,6 +83,7 @@ h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
   .demo .helper { border-top: 1px solid var(--line); min-height: 250px; }
   .grid { height: 344px; }
   .demo .toolbar .line, .demo .toolbar .name { display: none; }
+  .demo .songs { order: 1; flex: 1 1 100%; }
   .tabs [role="tab"] { flex: 1; justify-content: center; padding: 9px 8px; }
 }
 

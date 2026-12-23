@@ -20,9 +20,11 @@ SITE = "https://dqfc.github.io/lavendertracker/"
 HERE = Path(__file__).parent
 export, main, out = (Path(p) for p in sys.argv[1:4])
 data = json.loads((export / "data.json").read_text())
-demo = data["demo"]
-# The song for the front page, if it is not the program's own: song/song.json names the file and the artist.
-artist = None if data["own"] else json.loads((HERE / "song/song.json").read_text())["artist"]
+# The songs for the front page: the program's own, or those that song/song.json names, with their artists.
+# A title there replaces the one inside the file.
+songs = data["songs"]
+for song, info in zip(songs, [{"file": "lavender-fields", "artist": None}] if data["own"] else json.loads((HERE / "song/song.json").read_text())):
+    song.update(info, id=Path(info["file"]).stem)
 urls = []  # for the site map
 
 ICONS = {  # the program's own icons, on the same 24 x 24 grid
@@ -157,14 +159,23 @@ def shot(name, alt):
 
 # --------------------------------------------------------------- front page ---
 
-def player():
+def prepare(number, song):
+    """Writes the recording of a song, and what player.js needs to know about it."""
     # Start at a cell that uses all four columns, as far to the left as there is one.
-    channel, order, row = min((c[1], o, c[0]) for o, p in enumerate(demo["orders"]) for c in demo["patterns"][p]["cells"] if all(c[2:]))
-    if not artist:
-        order, row, channel = 2, 6, 2
-    write("assets/demo.json", json.dumps(demo, ensure_ascii=False, separators=(",", ":")))
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", export / "demo.wav", "-map_metadata", "-1", "-c:a", "libmp3lame", "-q:a", "3", out / "assets/demo.mp3"], check=True)
+    channel, order, row = min((c[1], o, c[0]) for o, p in enumerate(song["orders"]) for c in song["patterns"][p]["cells"] if all(c[2:]))
+    song["start"] = [order, row, channel] if song["artist"] else [2, 6, 2]
+    song["about"] = f'This is "{song["title"]}" by {song["artist"]}, opened in the program.' if song["artist"] else "This is the demo song that comes with the program."
+    write(f"assets/songs/{song['id']}.json", json.dumps({k: v for k, v in song.items() if k not in ("id", "file", "artist", "title")}, ensure_ascii=False, separators=(",", ":")))
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", export / f"song-{number}.wav", "-map_metadata", "-1", "-c:a", "libmp3lame", "-q:a", "3", out / f"assets/songs/{song['id']}.mp3"], check=True)
 
+
+def player():
+    shutil.rmtree(out / "assets/songs", ignore_errors=True)
+    for i, song in enumerate(songs):
+        prepare(i, song)
+    # The page comes with the first song. player.js shows the others in the same way.
+    demo = songs[0]
+    order, row, channel = demo["start"]
     number = demo["orders"][order]
     pattern = demo["patterns"][number]
     cells = {(c[0], c[1]): c[2:] for c in pattern["cells"]}
@@ -181,16 +192,20 @@ def player():
     blocks = "".join(
         f'<button type="button" style="--chip:var(--chip-{p})"{" aria-current=true" if i == order else ""}>{html.escape(demo["patterns"][p]["name"])}<small>no. {p}{f" · used {uses[p]}×" if uses[p] > 1 else ""}</small></button>'
         for i, p in enumerate(demo["orders"]))
-    about = f'This is "{html.escape(demo["title"])}" by {html.escape(artist)}, opened in the program.' if artist else "This is the demo song that comes with the program."
+    if len(songs) > 1:
+        options = "".join(f'<option value="{s["id"]}">{html.escape(s["title"])} by {html.escape(s["artist"])}</option>' for s in songs)
+        name = f'<select class="songs" aria-label="Song" title="Choose a song" autocomplete="off">{options}</select>'
+    else:
+        name = f'<span class="name">{html.escape(demo["title"])}' + (f' <span class="dim">by {html.escape(demo["artist"])}</span>' if demo["artist"] else "") + "</span>"
     note, ins, vol, fx = cells[row, channel]
     said = lambda css, code, title, text: f'<p><span class="mono {css}">{code}</span><b>{title}</b><br>{html.escape(text)}</p>'
     helper = (said("note", note, "Note", demo["notes"][note]) + said("ins", ins, "Instrument", f'Played by "{demo["instruments"][int(ins) - 1]}".')
               + said("vol", vol, "Volume column", demo["volumes"][vol]) + said("fx", fx, *demo["effects"][fx]))
-    return f"""<div class="window demo" data-song="assets/demo.json" data-order="{order}" data-pattern="{number}" data-row="{row}" data-channel="{channel}">
+    return f"""<div class="window demo" data-song="{demo['id']}">
 <div class="toolbar">
 <button class="tool play" type="button"><span class="off">{icon('play')}Play the song</span><span class="on">{icon('pause')}Pause</span></button>
 <button class="tool follow" type="button" aria-pressed="true" title="Follow: scroll along with the music">{icon('follow')}Follow</button>
-<span class="line"></span><span class="name">{html.escape(demo['title'])}{f" <span class=dim>by {html.escape(artist)}</span>" if artist else ""}</span>
+<span class="line"></span>{name}
 <span class="gap"></span><time>0:00</time>
 <label class="tool" title="Volume">{icon('volume')}<input class="volume" type="range" min="0" max="100" value="70" aria-label="Volume"></label>
 </div>
@@ -204,8 +219,8 @@ def player():
 <div class="helper"><div class="dock-title">Helper</div>
 <div class="card" aria-live="polite"><p class="place">Row {row} (bar {row // 16 + 1}, beat {row % 16 // 4 + 1}), channel {channel + 1}{html.escape(', ' + demo['channels'][channel]) if demo['channels'][channel] else ''}</p><div class="cell">{helper}</div></div></div>
 </div>
-<div class="statusbar"><span>{about} Click any cell to have it explained.</span><span class="where dim">Pattern {number}, row {row}</span></div>
-<audio src="assets/demo.mp3" preload="none"></audio>
+<div class="statusbar"><span><span class="about">{html.escape(demo["about"])}</span> Click any cell to have it explained.</span><span class="where dim">Pattern {number}, row {row}</span></div>
+<audio src="assets/songs/{demo['id']}.mp3" preload="none"></audio>
 </div>"""
 
 
@@ -316,7 +331,13 @@ def fill(name, extra=None):
     s = s.replace("{{windows}}", values.get("windows", ""))
     s = re.sub(r"\{\{icon:([a-z]+)\}\}", lambda m: icon(m[1]), s)
     s = re.sub(r"\{\{shot:([a-z]+)\|([^}]+)\}\}", lambda m: shot(m[1], m[2]), s)
-    values["song"] = (f'<p>The song on the front page is "{html.escape(demo["title"])}" by {html.escape(artist)}. It does not come with the program.</p>\n' if artist else "")
+    named = lambda some: "".join(f'<li>"{html.escape(s["title"])}" by {html.escape(s["composer"])}</li>' for s in some)
+    values["songs"] = named(s for s in data["others"] if not s["free"])
+    values["free-songs"] = named(s for s in data["others"] if s["free"])
+    included = {s["title"] for s in data["others"]}
+    values["front-songs"] = "" if data["own"] else (
+        "<p>These songs play on the front page. The files are the originals, unchanged:</p>\n<ul>"
+        + "".join(f'<li><a href="source/song/{s["file"]}" download>"{html.escape(s["title"])}"</a> by {html.escape(s["artist"])}{"" if s["title"] in included else ". It does not come with the program."}</li>' for s in songs) + "</ul>\n")
     return re.sub(r"\{\{([a-z-]+)\}\}", lambda m: values[m[1]], s)
 
 

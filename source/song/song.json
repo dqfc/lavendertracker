@@ -1,1 +1,4 @@
-{ "file": "dragon-atlas.xm", "artist": "radix" }
+[
+  { "file": "dragon-atlas.xm", "artist": "radix" },
+  { "file": "funky-stars.xm", "title": "Funky Stars", "artist": "Quazar of Sanxion" }
+]

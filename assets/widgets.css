@@ -16,7 +16,7 @@
  *   .dock-title   QDockWidget   the title above a side panel
  *   .statusbar    QStatusBar
  *   .window       QMainWindow   a frame around all of the above
- *   input, details, kbd         styled without a class
+ *   select        QComboBox     styled without a class, like input, details and kbd
  */
 *, *::before, *::after { box-sizing: border-box; }
 html {
@@ -120,6 +120,16 @@ input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; backgro
 input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 7px; background: var(--accent); }
 input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 7px; background: var(--accent); }
+
+select {
+  font: inherit; font-size: 14px; line-height: 20px; max-width: 100%; text-overflow: ellipsis; cursor: pointer; padding: 5px 30px 5px 10px;
+  color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 5px; -webkit-appearance: none; appearance: none;
+  /* the arrow: two triangles that meet */
+  background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(-45deg, transparent 50%, var(--dim) 50%);
+  background-position: right 15px center, right 10px center; background-size: 5px 5px; background-repeat: no-repeat;
+}
+select:hover { border-color: var(--accent); }
+select option { color: var(--text); background: var(--window); }
 
 details { border-bottom: 1px solid var(--line); }
 summary { cursor: pointer; padding: 12px 4px; font-weight: 700; }
