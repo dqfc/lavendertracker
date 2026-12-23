@@ -83,7 +83,7 @@ To start the program outside of Qt Creator, run Qt's `windeployqt` on `build/Rel
 To make the installer, you need [NSIS](https://nsis.sourceforge.io). Give it the folder with the finished program, including the Qt files:
 
 ```bash
-cmake -DFOLDER=LavenderTracker-1.0.0-windows-x64 -DVERSION=1.0.0 -P packaging/installer.cmake
+cmake -DFOLDER=LavenderTracker-1.0.1-windows-x64 -DVERSION=1.0.1 -P packaging/installer.cmake
 ```
 
 ## New to trackers?

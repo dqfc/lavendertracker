@@ -1,5 +1,10 @@
 A music tracker in the style of Impulse Tracker, Schism Tracker and OpenMPT, made for people who have never used one. Everything is explained inside the program: take the guided tour, point at anything, or press F1 for the manual.
 
+## New in 1.0.1
+
+- **File, Open demo songs** shows a list of six finished songs to listen to and take apart: "Lavender Fields", and five songs by zaiko of torment, dalezy, ko0x, LHS, and rez and kenet.
+- When a pattern is scrolled sideways, the row numbers stay readable. Before, channels were drawn over them.
+
 ## Download
 
 **Windows 10 (1809 or newer) and Windows 11, 64-bit:** `LavenderTracker-@VERSION@-windows-x64-setup.exe`
@@ -16,10 +21,11 @@ Make the file executable (in its properties, or with `chmod +x`) and start it. I
 ## What it can do
 
 - Pattern editor, song order, sample editor, instrument page and mixer
+- Six demo songs, a guided tour and a manual
 - A library of 72 ready-made sounds: drums, basses, chiptune waves, and recordings of a grand piano, strings, wind instruments, a drum kit and more. All are free to use in your music
 - Opens .it, .xm, .s3m and .mod. Saves .lavender and .it, and exports WAV
 - Shortcuts that follow a few simple rules, can all be changed, and include a classic tracker set
 
 It does not support plug-ins (VST) or MIDI. To load MP3, FLAC or OGG files as sounds, the free program [ffmpeg](https://ffmpeg.org) must be installed; the `.deb` file brings it along. WAV files always work.
 
-Lavender Tracker is free software under the MIT licence. The recordings are in the public domain; `sounds.md` among the licence files says who made them. The songs by other musicians belong to their composers, whom `songs.md` names, and are not covered by the MIT licence.
+Lavender Tracker is free software under the MIT licence. The recordings are in the public domain; `sounds.md` among the licence files says who made them. The demo songs by other musicians belong to their composers, whom `songs.md` names, and are not covered by the MIT licence.
