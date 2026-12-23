@@ -5,7 +5,7 @@ Origin: dqfc
 Label: dqfc
 Suite: stable
 Codename: stable
-Date: Wed, 23 Dec 2026 20:09:16 GMT
+Date: Wed, 23 Dec 2026 20:11:39 GMT
 Architectures: amd64 arm64
 Components: main
 Description: Lavender Tracker and friends
@@ -17,17 +17,17 @@ SHA256:
  f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec 20 main/binary-arm64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCAAdFiEEA41PGMwxO5g/STkq4OdSp7Ggr/kFAmssKmwACgkQ4OdSp7Gg
-r/kZ4g//exIydGFS0kdzKQzsqKcdrXplDv7y/AtO06dzJahfuNMqYqH+/Afma+Ur
-Ap+/s9iNWI27mYp5D62WOM6TtIsn1PVNRjZDOTl+dEIuUNzEMIzbvpLeaED6qxB3
-mxy9mwZplWq567gkRpjCKochQ7/mA6rSTpjiRzvVTLsiotya3ZGa0UZ/nL0fWu9L
-tA27bE6/h0syNwR+cIiKKB7B5XL4gxmzSaI4vOGcTIfbRwYbPisPm5FmyDWxsoEK
-vlVhybzzy+Ylb6nkyndH7hXYNWoTI9M2WRspOnv0CYFYng4EHMk3rUYKJtEFv6n8
-MYTgB9vKeAdFMUzGsOk5enlLIbdnVLZiTiSNIpyPq0EGBlyZxNk7swnfkoUcgBJZ
-CJrSBEmLqX5GvoPjlN6x/9eudThAcLRPXtSd746q7XM/E+sMbbdx+LRR8o1QAO5J
-9uggdqhD6ovV3dg4wLE8Hg8qHKah0qc2i+tzUikgvXcNNVH3XYnScqDcfFGMckIM
-giFKif4lxCvLIF8ffCT1EekOCVsS4WGAeDrftDTZiBBeZ1p6a28lwrmwnyiJPJyB
-UzWHElP8lX6WCvKG8KNzarcg8PiXIj9jsD0NixDg7DTW3S843GkiU7T0SXIg0+Xr
-UbWEjBAcAkEDIxgbVOGAe0BIGRflnGvl2yl9no71MOUhpSLHc6E=
-=79wY
+iQIzBAEBCAAdFiEEA41PGMwxO5g/STkq4OdSp7Ggr/kFAmssKvsACgkQ4OdSp7Gg
+r/n6lA/+M5n4nSN9GRhrmusryFQqBv5lDSbiQMHZpK4+6UNvyeN5/sF2geSLh6HV
+i1ESB81Fmrz0euKloKzj6zdfkL1sheads0yVTENNli+7Zx0h/Jg/pIjOfdkfe2cF
+yE9zlcdkFXLpRquo6NjcP5W1gLrMDbmBiGWbdGIija0yAWLSOnYEKJhC7CHw6KSO
+sZSFLwzS/iTjEmlCjOIcl5hQ+qvq/mMDfwfhjLdauP/4PfOzxXtXJm/uPHQSgYG2
+k5gK1SkCCoVEvoYkfCoqeKGOEEjO5HohvK6yHrT1CSbhA+lxprR8Y06+O2gM+PT+
+re0atG/zetDMjTVXyhUYyZiYMkQcpuBU8xm7JLU4odabhJQjzBYQYRfLxmM19EV6
+gIMv9zpMnk7Mmopj5D3/hiAtS6XGRg+5XjpInfiIA+/hdWJULy4VQVDX+WT7VtmH
+J1V8EATesyDR7cw8vHSRV7puS4p2dtp64p1soG7TG1Ur5NmdfqZVqWtJqXwdsV7c
+Ap5A9OnSTNhSXjtKAlZdbPxt+fbTT8GiGQj+H3nZsOeSHUGfEJ9Sv9sfm86Nv06X
+fF/dtGLtK6wa7R1Qfq2MZR5Fpn62o6VgYbo2UW6rzbEAF3+mLlPRpyaoU78xqI4m
+5XJ1LkyO5+0o0CJf8wHPan0N0MYByFEcVDfZDAzC36zc9uiaeOo=
+=KK6I
 -----END PGP SIGNATURE-----
