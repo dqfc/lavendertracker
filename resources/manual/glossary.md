@@ -64,7 +64,7 @@
 
 **Speed**: in trackers, the number of ticks per row. Not the same as the tempo.
 
-**Stem**: a sound file with only one part of a song, such as the drums.
+**Stem**: a sound file with only one part of a song, such as the drums. **File, Export stems** makes them.
 
 **Step**: how many rows the cursor moves after you type a note.
 

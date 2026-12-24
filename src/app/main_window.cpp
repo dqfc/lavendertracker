@@ -297,6 +297,7 @@ void MainWindow::defineCommands()
     c.add("save", g, "Save", "Saves the song, including all its sounds, in one file.", "Ctrl+S", "=", [this] { save(); }, Scope::Everywhere, "save");
     c.add("save-as", g, "Save as...", "Saves the song under a new name.", "Ctrl+Shift+S", "F10; Ctrl+Shift+S", [this] { saveAs(); });
     c.add("export-wav", g, "Export as a sound file...", "Turns the song into a WAV file that anyone can listen to.", "Ctrl+Shift+E", "=", [this] { ExportDialog(m_session, this).exec(); });
+    c.add("export-stems", g, "Export stems...", "Takes the song apart: writes every channel or instrument to a sound file of its own, for mixing the song in another program.", "Ctrl+Alt+E", "=", [this] { StemsDialog(m_session, this).exec(); });
     c.add("export-it", g, "Save a copy for other trackers...", "Writes an Impulse Tracker (.it) file, which OpenMPT, Schism Tracker and many others can open.", "", "", [this] { exportIt(); });
     c.add("demo", g, "Open demo songs...", "Shows a list of finished songs to listen to, take apart and learn from.", "", "", [this] { openDemoSongs(); });
     c.add("quit", g, "Quit", "Closes the program. You are asked first if there is anything unsaved.", "Ctrl+Q", "=", [this] { close(); });
@@ -467,7 +468,7 @@ void MainWindow::buildMenus()
     fill(file, {"new", "open"});
     m_recent = file->addMenu("Open recent");
     connect(m_recent, &QMenu::aboutToShow, this, &MainWindow::fillRecent);
-    fill(file, {"demo", "", "save", "save-as", "", "export-wav", "export-it", "", "preferences", "", "quit"});
+    fill(file, {"demo", "", "save", "save-as", "", "export-wav", "export-stems", "export-it", "", "preferences", "", "quit"});
     fill(menu("&Edit"), {"undo", "redo", "", "cut", "copy", "paste", "paste-gaps", "duplicate", "select-all", "", "clear", "insert-row", "insert-row-all", "remove-row", "remove-row-all"});
     QMenu *notes = menu("&Notes");
     fill(notes, {"write-mode", "", "choose-effect", "chord", "repeat-every", "echo", "", "note-off", "note-cut", "note-fade", "",
@@ -810,10 +811,10 @@ bool MainWindow::save()
     return true;
 }
 
-static QString safeName(QString s)
+static QString safeName(const QString &title)
 {
-    s.replace(QRegularExpression("[\\\\/:*?\"<>|]+"), " ");
-    return s.simplified().isEmpty() ? QString("My song") : s.simplified();
+    const QString s = Files::safeFileName(title);
+    return s.isEmpty() ? QString("My song") : s;
 }
 
 bool MainWindow::saveAs()

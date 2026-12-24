@@ -17,6 +17,7 @@
 #include "../core/song.h"
 
 #include <array>
+#include <functional>
 #include <random>
 #include <vector>
 
@@ -79,6 +80,11 @@ public:
 
     // Fills `out` with interleaved stereo.
     void render(float *out, int frames);
+    // The same, taken apart: partOf(channel, instrument) says into which of the
+    // buffers a sound goes. Loud peaks are left alone here, so that the buffers
+    // add up to exactly the whole.
+    using PartOf = std::function<int(int channel, int instr)>;
+    void renderParts(const std::vector<float *> &parts, int frames, const PartOf &partOf);
 
     // Peak level since the last call, per pattern channel (0..1 or more).
     float takePeak(int channel);
@@ -168,6 +174,7 @@ private:
     void kill(Voice &v);
     int allocVoice();
     Voice *voiceOf(const Chan &c);
+    template <class Target> void mixVoices(int frames, Target target);
     void mixVoice(Voice &v, float *out, int frames);
     void updateFilter(Voice &v, double envFactor);
 

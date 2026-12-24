@@ -6,11 +6,14 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QtEndian>
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <map>
+#include <memory>
 
 namespace Files {
 
@@ -167,10 +170,11 @@ QByteArray sampleToWav(const Sample &s)
 
 namespace {
 
-// Runs a private player over the song and hands out blocks of sound.
+// Runs a private player over the song and hands out blocks of sound: the whole
+// song in one buffer or, with partOf, taken apart into several.
 class SongRenderer {
 public:
-    SongRenderer(const SongPtr &song, const ExportOptions &o) : m_o(o), m_player(o.sampleRate)
+    SongRenderer(const SongPtr &song, const ExportOptions &o, Player::PartOf partOf = {}) : m_o(o), m_player(o.sampleRate), m_partOf(std::move(partOf))
     {
         const Player::Length len = Player::measure(song);
         m_total = qint64(len.seconds * o.sampleRate);
@@ -181,19 +185,15 @@ public:
         m_player.playSong();
     }
 
-    // Returns the number of frames written to `out`, 0 at the end.
-    int next(float *out, int frames)
+    // Returns the number of frames written to the buffers, 0 at the end.
+    int next(const std::vector<float *> &out, int frames)
     {
         if (m_fade > 0) {
             const qint64 end = m_total + m_fade;
             const int n = int(std::min<qint64>(frames, end - m_done));
             if (n <= 0) return 0;
-            m_player.render(out, n);
-            for (int i = 0; i < n; ++i) {
-                const double g = std::clamp(double(end - m_done - i) / double(m_fade), 0.0, 1.0);
-                out[2 * i] *= float(g);
-                out[2 * i + 1] *= float(g);
-            }
+            render(out, n);
+            fade(out, n, [&](int i) { return double(end - m_done - i) / double(m_fade); });
             m_done += n;
             return n;
         }
@@ -202,114 +202,223 @@ public:
             if (m_tail == 0) m_player.releaseAll();
             m_tail += frames;
         }
-        m_player.render(out, frames);
+        render(out, frames);
         m_done += frames;
         // Fade the ringing notes at the very end rather than cutting them off.
         const qint64 limit = qint64(m_o.maxTailSeconds * m_o.sampleRate);
-        if (m_tail > 0 && limit > 0)
-            for (int i = 0; i < frames; ++i) {
-                const double g = std::clamp(2.0 * double(limit - m_tail + frames - i) / double(limit), 0.0, 1.0);
-                out[2 * i] *= float(g);
-                out[2 * i + 1] *= float(g);
-            }
+        if (m_tail > 0 && limit > 0) fade(out, frames, [&](int i) { return 2.0 * double(limit - m_tail + frames - i) / double(limit); });
         return frames;
     }
 
     double progress() const { return std::min(1.0, double(m_done) / double(std::max<qint64>(1, m_total + m_fade))); }
 
 private:
+    void render(const std::vector<float *> &out, int frames)
+    {
+        if (m_partOf) m_player.renderParts(out, frames, m_partOf);
+        else m_player.render(out[0], frames);
+    }
+    template <class Gain> static void fade(const std::vector<float *> &out, int frames, Gain gain)
+    {
+        for (int i = 0; i < frames; ++i) {
+            const float g = float(std::clamp(gain(i), 0.0, 1.0));
+            for (float *p : out) { p[2 * i] *= g; p[2 * i + 1] *= g; }
+        }
+    }
+
     ExportOptions m_o;
     Player m_player;
+    Player::PartOf m_partOf;
     qint64 m_total = 0, m_fade = 0, m_done = 0, m_tail = 0;
 };
 
-QString exportOne(const SongPtr &song, const QString &path, const ExportOptions &o, const std::function<bool(double)> &progress)
+constexpr int kBlock = 2048;
+constexpr float kLoudest = 0.98f;              // leaves a little room below the limit
+
+float peakOf(const std::vector<float> &buf, int frames)
 {
-    constexpr int kBlock = 2048;
+    float peak = 0;
+    for (int i = 0; i < frames * 2; ++i) peak = std::max(peak, std::abs(buf[size_t(i)]));
+    return peak;
+}
+
+// A WAV file that is being written. The one it replaces stays until finish().
+class WavWriter {
+public:
+    WavWriter(const QString &path, const ExportOptions &o) : m_file(path), m_o(o)
+    {
+        if (m_file.open(QIODevice::WriteOnly)) m_file.write(wavHeader(o.sampleRate, 2, o.bits, 0));
+    }
+
+    void add(const std::vector<float> &buf, int frames, float gain)
+    {
+        m_block.clear();
+        for (int i = 0; i < frames * 2; ++i) {
+            const float v = std::clamp(buf[size_t(i)] * gain, -1.0f, 1.0f);
+            if (m_o.bits == 32) {
+                quint32 raw;
+                std::memcpy(&raw, &v, 4);
+                put32(m_block, raw);
+            } else if (m_o.bits == 24) {
+                const int x = int(std::lround(double(v) * 8388607));
+                put16(m_block, x & 0xFFFF);
+                m_block.append(char(x >> 16 & 255));
+            } else {
+                put16(m_block, int(std::lround(double(v) * 32767)));
+            }
+        }
+        m_file.write(m_block);
+        m_bytes += quint32(m_block.size());
+    }
+
+    // Empty while all is well.
+    QString error() const { return m_file.error() == QFileDevice::NoError ? QString() : QString("Could not write \"%1\": %2.").arg(m_file.fileName(), m_file.errorString()); }
+
+    QString finish()
+    {
+        if (m_file.seek(0)) m_file.write(wavHeader(m_o.sampleRate, 2, m_o.bits, m_bytes));
+        m_file.commit();
+        return error();
+    }
+
+private:
+    QSaveFile m_file;
+    ExportOptions m_o;
+    QByteArray m_block;
+    quint32 m_bytes = 0;
+};
+
+} // namespace
+
+QString exportWav(const SongPtr &song, const QString &path, const ExportOptions &o, const std::function<bool(double)> &progress)
+{
     std::vector<float> buf(kBlock * 2);
     float gain = 1;
     const int passes = o.normalize ? 2 : 1;
     if (o.normalize) {
         float peak = 0;
         SongRenderer r(song, o);
-        while (const int n = r.next(buf.data(), kBlock)) {
-            for (int i = 0; i < n * 2; ++i) peak = std::max(peak, std::abs(buf[size_t(i)]));
+        while (const int n = r.next({buf.data()}, kBlock)) {
+            peak = std::max(peak, peakOf(buf, n));
             if (!progress(r.progress() / passes)) return "Cancelled.";
         }
-        if (peak > 0) gain = 0.98f / peak;
+        if (peak > 0) gain = kLoudest / peak;
     }
-    QFile f(path);
-    if (!f.open(QIODevice::WriteOnly)) return QString("Could not write \"%1\": %2.").arg(path, f.errorString());
-    f.write(wavHeader(o.sampleRate, 2, o.bits, 0));
-    quint32 bytes = 0;
+    WavWriter file(path, o);
     SongRenderer r(song, o);
-    QByteArray block;
-    while (const int n = r.next(buf.data(), kBlock)) {
-        block.clear();
-        for (int i = 0; i < n * 2; ++i) {
-            const float v = std::clamp(buf[size_t(i)] * gain, -1.0f, 1.0f);
-            if (o.bits == 32) {
-                quint32 raw;
-                std::memcpy(&raw, &v, 4);
-                put32(block, raw);
-            } else if (o.bits == 24) {
-                const int x = int(std::lround(double(v) * 8388607));
-                put16(block, x & 0xFFFF);
-                block.append(char(x >> 16 & 255));
-            } else {
-                put16(block, int(std::lround(double(v) * 32767)));
-            }
-        }
-        if (f.write(block) != block.size()) {
-            const QString why = f.errorString();
-            f.remove();
-            return QString("Could not write \"%1\": %2.").arg(path, why);
-        }
-        bytes += quint32(block.size());
-        if (!progress((passes - 1 + r.progress()) / passes)) {
-            f.remove();
-            return "Cancelled.";
-        }
+    while (const int n = file.error().isEmpty() ? r.next({buf.data()}, kBlock) : 0) {
+        file.add(buf, n, gain);
+        if (!progress((passes - 1 + r.progress()) / passes)) return "Cancelled.";
     }
-    f.seek(0);
-    f.write(wavHeader(o.sampleRate, 2, o.bits, bytes));
-    return {};
+    return file.error().isEmpty() ? file.finish() : file.error();
 }
 
-} // namespace
-
-QString exportWav(const SongPtr &song, const QString &path, const ExportOptions &o,
-                  const std::function<bool(double)> &progress, QStringList *written)
+QString safeFileName(const QString &name)
 {
-    if (!o.separateChannels) {
-        const QString error = exportOne(song, path, o, progress);
-        if (error.isEmpty() && written) *written << path;
-        return error;
+    QString s = name;
+    s.replace(QRegularExpression("[\\\\/:*?\"<>|\\x00-\\x1f]+"), " ");
+    s = s.simplified().left(100);
+    while (s.endsWith('.') || s.endsWith(' ')) s.chop(1);
+    while (s.startsWith('.')) s.remove(0, 1);  // such files are hidden
+    return s;
+}
+
+// ================================================================ stems ===
+
+std::vector<StemPart> stemParts(const Song &song, StemsBy by)
+{
+    std::map<int, StemPart> parts;
+    std::map<int, std::map<int, int>> played;  // channel: instrument: notes
+    std::vector<int> current(size_t(song.numChannels()), 0);
+    for (int order : song.orders) {
+        const Pattern *p = song.pattern(order);
+        for (int r = 0; p && r < p->rows(); ++r)
+            for (int ch = 0; ch < song.numChannels(); ++ch) {
+                const Cell &cell = p->at(r, ch);
+                int &instr = current[size_t(ch)];
+                if (cell.instr) instr = cell.instr;
+                if (!isRealNote(cell.note) || !song.instrument(instr)) continue;
+                const bool muted = song.channels[size_t(ch)].muted;
+                if (by == StemsBy::Instrument && muted) continue;
+                StemPart &part = parts[by == StemsBy::Channel ? ch + 1 : instr];
+                ++part.notes;
+                part.muted = muted;
+                ++played[ch + 1][instr];
+            }
     }
-    // One file per channel that holds any notes. Silencing the others keeps
-    // song-wide effects such as tempo changes working.
-    std::vector<int> used;
-    for (int ch = 0; ch < song->numChannels(); ++ch) {
-        bool any = false;
-        for (const auto &p : song->patterns)
-            for (int r = 0; r < p->rows() && !any; ++r) any = isRealNote(p->at(r, ch).note);
-        if (any && !song->channels[size_t(ch)].muted) used.push_back(ch);
+    std::vector<StemPart> list;
+    for (auto &[number, part] : parts) {
+        part.number = number;
+        int instr = number;
+        if (by == StemsBy::Channel) {
+            part.name = song.channels[size_t(number - 1)].name.simplified();
+            // A channel without a name is called after the sound it plays most.
+            const auto &uses = played[number];
+            instr = std::max_element(uses.begin(), uses.end(), [](const auto &a, const auto &b) { return a.second < b.second; })->first;
+        }
+        if (part.name.isEmpty()) part.name = song.instrument(instr)->name.simplified();
+        list.push_back(part);
     }
-    if (used.empty()) return "There are no notes to export.";
-    const QFileInfo info(path);
-    ExportOptions one = o;
-    one.normalize = false;                     // keep the balance between the files
-    for (size_t i = 0; i < used.size(); ++i) {
-        auto solo = std::make_shared<Song>(*song);
-        for (int ch = 0; ch < solo->numChannels(); ++ch) solo->channels[size_t(ch)].muted = ch != used[i];
-        QString name = song->channels[size_t(used[i])].name;
-        name.replace(QRegularExpression("[^\\w\\- ]"), "_");
-        const QString file = QString("%1/%2 - %3%4.wav").arg(info.path(), info.completeBaseName(), QString::number(used[i] + 1).rightJustified(2, '0'),
-                                                            name.isEmpty() ? QString() : " " + name);
-        const QString error = exportOne(solo, file, one, [&](double p) { return progress((double(i) + p) / double(used.size())); });
+    return list;
+}
+
+QString exportStems(const SongPtr &song, const QString &folder, StemsBy by, const std::vector<Stem> &stems, const ExportOptions &o,
+                    const std::function<bool(double)> &progress, QStringList *written)
+{
+    // One more buffer than there are files, for all that goes into none of them.
+    const int rest = int(stems.size());
+    std::map<int, int> stemOf;
+    auto copy = std::make_shared<Song>(*song);
+    for (int i = 0; i < rest; ++i)
+        for (int number : stems[size_t(i)].numbers) {
+            stemOf[number] = i;
+            // Asking for a muted channel means wanting to hear it.
+            if (by == StemsBy::Channel && number <= copy->numChannels()) copy->channels[size_t(number - 1)].muted = false;
+        }
+    const auto partOf = [&](int channel, int instr) {
+        const auto it = stemOf.find(by == StemsBy::Channel ? channel + 1 : instr);
+        return it == stemOf.end() ? rest : it->second;
+    };
+    std::vector<std::vector<float>> bufs(size_t(rest) + 1, std::vector<float>(kBlock * 2));
+    std::vector<float *> out;
+    for (auto &b : bufs) out.push_back(b.data());
+
+    // First listen for the loudest moment of the whole and of every part.
+    std::vector<float> peaks(size_t(rest), 0.0f), whole(kBlock * 2);
+    float loudest = 0;
+    SongRenderer listen(copy, o, partOf);
+    while (const int n = listen.next(out, kBlock)) {
+        std::fill(whole.begin(), whole.end(), 0.0f);
+        for (const auto &b : bufs)
+            for (size_t i = 0; i < size_t(n) * 2; ++i) whole[i] += b[i];
+        loudest = std::max(loudest, peakOf(whole, n));
+        for (size_t i = 0; i < peaks.size(); ++i) { peaks[i] = std::max(peaks[i], peakOf(bufs[i], n)); loudest = std::max(loudest, peaks[i]); }
+        if (!progress(listen.progress() / 2)) return "Cancelled.";
+    }
+
+    std::vector<std::unique_ptr<WavWriter>> files(stems.size());
+    QStringList paths;
+    for (size_t i = 0; i < stems.size(); ++i) {
+        if (peaks[i] <= 0) continue;
+        paths << folder + "/" + stems[i].name + ".wav";
+        files[i] = std::make_unique<WavWriter>(paths.last(), o);
+        if (!files[i]->error().isEmpty()) return files[i]->error();
+    }
+    if (paths.isEmpty()) return "There is nothing to hear in the chosen parts.";
+    SongRenderer r(copy, o, partOf);
+    while (const int n = r.next(out, kBlock)) {
+        for (size_t i = 0; i < files.size(); ++i) {
+            if (!files[i]) continue;
+            files[i]->add(bufs[i], n, kLoudest / loudest);
+            if (!files[i]->error().isEmpty()) return files[i]->error();
+        }
+        if (!progress((1 + r.progress()) / 2)) return "Cancelled.";
+    }
+    for (auto &f : files) {
+        const QString error = f ? f->finish() : QString();
         if (!error.isEmpty()) return error;
-        if (written) *written << file;
     }
+    if (written) *written = paths;
     return {};
 }
 

@@ -1104,9 +1104,9 @@ void Player::mixVoice(Voice &v, float *out, int frames)
     meter = std::max(meter, peak * 128.0f / std::max(1, m_song->mixVolume));
 }
 
-void Player::render(float *out, int frames)
+// target(voice) is the buffer that a voice is added to.
+template <class Target> void Player::mixVoices(int frames, Target target)
 {
-    std::memset(out, 0, size_t(frames) * 2 * sizeof(float));
     int done = 0;
     while (done < frames) {
         if (m_tickRemain < 1) {
@@ -1115,10 +1115,22 @@ void Player::render(float *out, int frames)
         }
         const int n = std::min(frames - done, int(m_tickRemain));
         for (Voice &v : m_voices)
-            if (v.active) mixVoice(v, out + 2 * done, n);
+            if (v.active) mixVoice(v, target(v) + 2 * done, n);
         done += n;
         m_tickRemain -= n;
     }
+}
+
+void Player::renderParts(const std::vector<float *> &parts, int frames, const PartOf &partOf)
+{
+    for (float *p : parts) std::fill_n(p, size_t(frames) * 2, 0.0f);
+    mixVoices(frames, [&](const Voice &v) { return parts[size_t(partOf(v.owner, v.instr))]; });
+}
+
+void Player::render(float *out, int frames)
+{
+    std::fill_n(out, size_t(frames) * 2, 0.0f);
+    mixVoices(frames, [out](const Voice &) { return out; });
     // Loud peaks are rounded off gently instead of being chopped (clipping).
     for (int i = 0; i < frames * 2; ++i) {
         const float a = std::abs(out[i]);

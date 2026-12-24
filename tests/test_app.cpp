@@ -22,7 +22,9 @@
 #include <QAbstractSpinBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QFileDialog>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollBar>
@@ -106,6 +108,7 @@ private slots:
         dialog(new ShortcutsDialog(c, m_window.get()));
         dialog(new PreferencesDialog(s, m_window.get()));
         dialog(new ExportDialog(s, m_window.get()));
+        dialog(new StemsDialog(s, m_window.get()));
         dialog(new EchoDialog(m_window.get()));
         dialog(new SoundLibraryDialog(s, m_window.get()));
         dialog(new DemoSongsDialog(s, m_window.get()));
@@ -347,6 +350,85 @@ private slots:
             QCOMPARE(s->song().title, QString(d.title));
             QVERIFY(!s->isModified() && s->path().isEmpty());
         }
+    }
+
+    void stemsWindow()
+    {
+        s->replaceSong(makeDemoSong(), {});
+        StemsDialog d(s, m_window.get());
+        d.show();
+        auto *list = d.findChild<QTreeWidget *>();
+        const auto press = [&](const QString &text) { for (auto *b : d.findChildren<QPushButton *>()) if (b->text() == text) { QTest::mouseClick(b, Qt::LeftButton); return b->isEnabled(); } return false; };
+        const auto exportButton = [&] { for (auto *b : d.findChildren<QPushButton *>()) if (b->text() == "Export...") return b; return static_cast<QPushButton *>(nullptr); }();
+        QVERIFY(exportButton && exportButton->isEnabled());
+        const int channels = list->topLevelItemCount();
+        QVERIFY(channels > 3);
+        QCOMPARE(int(d.stems().size()), channels);
+
+        const QString own = list->topLevelItem(2)->text(1);
+        // Several parts in one file, whatever way they got the same name.
+        list->clearSelection();
+        for (int i : {0, 1}) list->topLevelItem(i)->setSelected(true);
+        d.combine("Drums/loud");
+        QCOMPARE(int(d.stems().size()), channels - 1);
+        QCOMPARE(d.stems()[0].name, QString("Drums loud"));
+        QCOMPARE(int(d.stems()[0].numbers.size()), 2);
+        list->topLevelItem(2)->setText(1, "drums LOUD");
+        QCOMPARE(int(d.stems()[0].numbers.size()), 3);
+        list->topLevelItem(2)->setText(1, " ? ");            // nothing left: its own name again
+        QCOMPARE(list->topLevelItem(2)->text(1), own);
+        QCOMPARE(int(d.stems().size()), channels - 1);
+
+        press("Untick all");
+        QVERIFY(d.stems().empty() && !exportButton->isEnabled());
+        list->topLevelItem(1)->setCheckState(0, Qt::Checked);
+        QCOMPARE(int(d.stems().size()), 1);
+        press("Tick all");
+        QCOMPARE(int(d.stems().size()), channels - 1);
+
+        auto *by = d.findChild<QComboBox *>();
+        by->setCurrentIndex(1);
+        QVERIFY(d.by() == Files::StemsBy::Instrument);
+        QCOMPARE(list->topLevelItemCount(), int(Files::stemParts(s->song(), Files::StemsBy::Instrument).size()));
+
+        // A song without notes has nothing to export.
+        s->replaceSong(Song::makeEmpty(4, 16), {});
+        StemsDialog empty(s, m_window.get());
+        QVERIFY(empty.stems().empty());
+
+        // From the button to the files, answering the windows that come up.
+        Song small = Song::makeEmpty(3, 8);
+        small.title = "Mine: first/last";
+        small.addInstrument(makeStarterSound("kick"));
+        for (int c : {0, 1}) { small.editPattern(0).at(c * 2, c).note = kNoteMiddleC; small.editPattern(0).at(c * 2, c).instr = 1; }
+        s->replaceSong(std::move(small), {});
+        QTemporaryDir place;
+        QStringList asked;
+        QTimer answer;
+        connect(&answer, &QTimer::timeout, this, [&] {
+            QWidget *top = QApplication::activeModalWidget();
+            if (auto *files = qobject_cast<QFileDialog *>(top)) {
+                files->findChild<QLineEdit *>("fileNameEdit")->setText(place.path());
+                static_cast<QDialog *>(files)->accept();
+            } else if (auto *box = qobject_cast<QMessageBox *>(top)) {
+                asked << box->windowTitle();
+                QAbstractButton *yes = box->button(QMessageBox::Yes);
+                (yes ? yes : box->button(QMessageBox::Ok))->click();
+            }
+        });
+        answer.start(20);
+        QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
+        const QDir folder(place.filePath("Mine first last stems"));
+        for (int round : {1, 2}) {
+            StemsDialog again(s, m_window.get());
+            again.show();
+            for (auto *b : again.findChildren<QPushButton *>()) if (b->text() == "Export...") QTest::mouseClick(b, Qt::LeftButton);
+            QCOMPARE(again.result(), int(QDialog::Accepted));
+            QCOMPARE(folder.entryList(QDir::Files).size(), 2);
+            QCOMPARE(asked, round == 1 ? QStringList({"Finished"}) : QStringList({"Finished", "Replace the files?", "Finished"}));
+        }
+        QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs, false);
+        s->replaceSong(makeDemoSong(), {});
     }
 
     // Channels that are scrolled half out of view must not cover the row numbers.

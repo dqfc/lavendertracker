@@ -10,6 +10,7 @@
 
 #include <QTemporaryDir>
 #include <QtTest>
+#include <cstring>
 
 static std::vector<float> play(Player &p, double seconds)
 {
@@ -57,6 +58,21 @@ static Song sineSong(int channels = 1, int rows = 16)
     Song s = Song::makeEmpty(channels, rows);
     s.addInstrument(sineInstrument());
     return s;
+}
+
+static QByteArray bytesOf(const QString &path)
+{
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+
+// The contents of a WAV file with 32 bit float samples, as the exporter writes it.
+static std::vector<float> floats(const QString &path)
+{
+    const QByteArray b = bytesOf(path).mid(44);
+    std::vector<float> v(size_t(b.size()) / 4);
+    std::memcpy(v.data(), b.constData(), v.size() * 4);
+    return v;
 }
 
 static QString difference(const Song &a, const Song &b, bool native)
@@ -486,10 +502,8 @@ private slots:
             Files::ExportOptions o;
             o.bits = bits;
             o.normalize = true;
-            QStringList written;
             const QString path = dir.filePath(QString("out%1.wav").arg(bits));
-            QCOMPARE(Files::exportWav(s, path, o, go, &written), QString());
-            QCOMPARE(written.size(), 1);
+            QCOMPARE(Files::exportWav(s, path, o, go), QString());
             Sample back;
             QCOMPARE(Files::loadSample(path, back), QString());
             QCOMPARE(back.data->channels, 2);
@@ -498,22 +512,119 @@ private slots:
             for (int16_t v : back.data->pcm) peak = std::max(peak, std::abs(int(v)));
             QVERIFY2(peak > 30000, qPrintable(QString::number(peak)));
         }
-        Files::ExportOptions o;
-        o.separateChannels = true;
-        QStringList written;
-        QCOMPARE(Files::exportWav(s, dir.filePath("stem.wav"), o, go, &written), QString());
-        QCOMPARE(written.size(), 3);
         // A song that repeats for ever fades out and ends.
         s->editPattern(0).at(31, 0).setEffect('B', 0);
         Files::ExportOptions f;
         f.fadeOutSeconds = 2;
-        QCOMPARE(Files::exportWav(s, dir.filePath("fade.wav"), f, go, &written), QString());
+        QCOMPARE(Files::exportWav(s, dir.filePath("fade.wav"), f, go), QString());
         Sample back;
         QCOMPARE(Files::loadSample(dir.filePath("fade.wav"), back), QString());
         QVERIFY(std::abs(back.frames() / 48000.0 - 5.84) < 0.2);
         // Cancelling leaves nothing behind.
-        QVERIFY(!Files::exportWav(s, dir.filePath("never.wav"), f, [](double) { return false; }, &written).isEmpty() || !QFileInfo::exists(dir.filePath("never.wav")));
+        QVERIFY(!Files::exportWav(s, dir.filePath("never.wav"), f, [](double) { return false; }).isEmpty());
         QVERIFY(!QFileInfo::exists(dir.filePath("never.wav")));
+        QVERIFY(!Files::exportWav(s, dir.filePath("no such folder/x.wav"), f, go).isEmpty());
+    }
+
+    void stemsAddUpToTheSong()
+    {
+        QTemporaryDir dir;
+        const auto go = [](double) { return true; };
+        Files::ExportOptions o;
+        o.bits = 32;
+        o.sampleRate = 16000;                                // enough for this, and quick
+        // The first is made by us, the other has loud peaks and one sound in many channels.
+        for (int number : {0, 6}) {
+            const auto song = std::make_shared<Song>(loadDemoSong(demoSongs()[size_t(number)]));
+            song->orders.resize(4);
+            for (auto by : {Files::StemsBy::Channel, Files::StemsBy::Instrument}) {
+                std::vector<Files::Stem> apart, together{{"All", {}}};
+                for (const Files::StemPart &p : Files::stemParts(*song, by)) {
+                    QVERIFY(p.notes > 0);
+                    apart.push_back({QString("%1").arg(p.number), {p.number}});
+                    together[0].numbers.push_back(p.number);
+                }
+                QVERIFY(apart.size() > 3);
+                QStringList files, one;
+                QCOMPARE(Files::exportStems(song, dir.path(), by, apart, o, go, &files), QString());
+                QCOMPARE(Files::exportStems(song, dir.path(), by, together, o, go, &one), QString());
+                QVERIFY(files.size() > 3 && one.size() == 1);
+                const std::vector<float> whole = floats(one[0]);
+                std::vector<float> sum(whole.size(), 0.0f);
+                for (const QString &f : files) {
+                    const std::vector<float> part = floats(f);
+                    QCOMPARE(part.size(), sum.size());
+                    float peak = 0;
+                    for (size_t i = 0; i < part.size(); ++i) { sum[i] += part[i]; peak = std::max(peak, std::abs(part[i])); }
+                    QVERIFY2(peak > 0 && peak < 0.99f, qPrintable(f));
+                }
+                float worst = 0, peak = 0;
+                for (size_t i = 0; i < sum.size(); ++i) { worst = std::max(worst, std::abs(sum[i] - whole[i])); peak = std::max(peak, std::abs(whole[i])); }
+                QVERIFY2(worst < 1e-5f, qPrintable(QString("off by %1").arg(double(worst))));
+                QVERIFY2(std::abs(peak - 0.98f) < 1e-3f, qPrintable(QString::number(double(peak))));
+            }
+        }
+    }
+
+    void choosingStems()
+    {
+        QTemporaryDir dir;
+        const auto go = [](double) { return true; };
+        auto s = std::make_shared<Song>(sineSong(5, 16));
+        s->addInstrument(sineInstrument());
+        s->instruments[0]->name = "  Bass ";
+        s->instruments[1]->name = "Lead";
+        s->channels[1].name = "Tune";
+        s->channels[3].muted = true;
+        for (int c : {0, 1, 3, 4}) { s->editPattern(0).at(0, c).note = uint8_t(kNoteMiddleC + c * 3); s->editPattern(0).at(0, c).instr = uint8_t(c == 1 ? 2 : 1); }
+        s->editPattern(0).at(8, 1).note = kNoteMiddleC;      // without a number: still the lead
+        s->editPattern(0).at(0, 4).volCmd = VolCmd::Volume;  // there, but silent
+        s->editPattern(0).at(0, 4).vol = 0;
+
+        const auto channels = Files::stemParts(*s, Files::StemsBy::Channel);
+        QCOMPARE(int(channels.size()), 4);
+        QCOMPARE(channels[0].name, QString("Bass"));         // the sound it plays most
+        QCOMPARE(channels[1].name, QString("Tune"));
+        QCOMPARE(channels[1].notes, 2);
+        QVERIFY(channels[2].number == 4 && channels[2].muted && !channels[1].muted);
+        const auto sounds = Files::stemParts(*s, Files::StemsBy::Instrument);
+        QCOMPARE(int(sounds.size()), 2);
+        QCOMPARE(sounds[0].notes, 2);                        // not the muted one
+        QCOMPARE(sounds[1].notes, 2);
+
+        // Two together, a muted one that was asked for, and a silent one.
+        QStringList files;
+        const Files::ExportOptions o;
+        QCOMPARE(Files::exportStems(s, dir.path(), Files::StemsBy::Channel, {{"Both", {1, 2}}, {"Muted", {4}}, {"Silent", {5}}}, o, go, &files), QString());
+        QCOMPARE(files, QStringList({dir.filePath("Both.wav"), dir.filePath("Muted.wav")}));
+        QCOMPARE(QDir(dir.path()).entryList(QDir::Files), QStringList({"Both.wav", "Muted.wav"}));
+        QVERIFY(!Files::exportStems(s, dir.path(), Files::StemsBy::Channel, {{"Silent", {5}}}, o, go).isEmpty());
+        QVERIFY(s->channels[3].muted);                       // the song itself is left alone
+
+        // Everything in one file is the same as the ordinary export.
+        Files::ExportOptions exact;
+        exact.bits = 32;
+        exact.normalize = true;
+        QCOMPARE(Files::exportWav(s, dir.filePath("song.wav"), exact, go), QString());
+        QStringList all;
+        QCOMPARE(Files::exportStems(s, dir.path(), Files::StemsBy::Instrument, {{"stems", {1, 2}}}, exact, go, &all), QString());
+        const std::vector<float> a = floats(dir.filePath("song.wav")), b = floats(all[0]);
+        QCOMPARE(a.size(), b.size());
+        for (size_t i = 0; i < a.size(); ++i) QVERIFY(std::abs(a[i] - b[i]) < 1e-5f);
+        for (const char *name : {"song.wav", "stems.wav"}) QVERIFY(QFile::remove(dir.filePath(name)));
+
+        // Cancelling, even near the end, keeps the old files and adds none.
+        const QByteArray before = bytesOf(files[0]);
+        for (double when : {0.2, 0.9}) {
+            QVERIFY(!Files::exportStems(s, dir.path(), Files::StemsBy::Channel, {{"Both", {1}}, {"New", {2}}}, o, [&](double p) { return p < when; }).isEmpty());
+            QCOMPARE(QDir(dir.path()).entryList(QDir::Files), QStringList({"Both.wav", "Muted.wav"}));
+            QCOMPARE(bytesOf(files[0]), before);
+        }
+        QVERIFY(!Files::exportStems(s, dir.filePath("missing"), Files::StemsBy::Channel, {{"Both", {1}}}, o, go).isEmpty());
+
+        QCOMPARE(Files::safeFileName("01 AC/DC: \"loud\"?"), QString("01 AC DC loud"));
+        QCOMPARE(Files::safeFileName("..hidden.. "), QString("hidden"));
+        QCOMPARE(Files::safeFileName(QString::fromUtf8("Fl\u00f6te")), QString::fromUtf8("Fl\u00f6te"));
     }
 
     void tuning()

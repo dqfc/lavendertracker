@@ -12,11 +12,13 @@
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDialogButtonBox>
+#include <QDir>
 #include <QDoubleSpinBox>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QHeaderView>
+#include <QInputDialog>
 #include <QKeyEvent>
 #include <QKeySequenceEdit>
 #include <QLabel>
@@ -33,6 +35,7 @@
 #include <QVBoxLayout>
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <future>
 
 static QLabel *wrapped(const QString &text, QWidget *parent, bool dim = false)
@@ -321,70 +324,52 @@ void PreferencesDialog::applyAudio()
 
 // ================================================================= export ===
 
-ExportDialog::ExportDialog(Session *session, QWidget *parent) : QDialog(parent), m_session(session)
+static QComboBox *qualityBox(QWidget *parent)
 {
-    setWindowTitle("Export as a sound file");
-    setMinimumWidth(440);
-    auto *form = new QFormLayout(this);
-    form->setVerticalSpacing(9);
-    form->addRow(wrapped("Turns your finished song into a WAV file that any music player, phone or video editor can play.", this));
-    m_quality = new QComboBox(this);
-    m_quality->addItem("CD quality (44.1 kHz, 16 bit)", QPoint(44100, 16));
-    m_quality->addItem("High quality (48 kHz, 24 bit)", QPoint(48000, 24));
-    m_quality->addItem("For further editing (48 kHz, 32 bit float)", QPoint(48000, 32));
-    m_quality->setCurrentIndex(1);
-    m_normalize = new QCheckBox("Make it as loud as possible", this);
-    m_normalize->setChecked(true);
-    m_separate = new QCheckBox("One file for each channel", this);
-    m_fade = new QDoubleSpinBox(this);
-    m_fade->setRange(0, 60);
-    m_fade->setDecimals(0);
-    m_fade->setSuffix(" s");
-    const Player::Length len = Player::measure(session->songPtr());
-    m_fade->setValue(len.loops ? 8 : 0);
-    m_fade->setEnabled(len.loops);
-    form->addRow("Quality", m_quality);
-    form->addRow(m_normalize);
-    form->addRow(m_separate);
-    form->addRow("Fade out at the end", m_fade);
-    form->addRow(wrapped(QString("The song is %1:%2 long%3").arg(int(len.seconds) / 60).arg(int(len.seconds) % 60, 2, 10, QChar('0'))
-                             .arg(len.loops ? " and then jumps back to repeat for ever. The file will play it once and then fade out." : "."), this, true));
-    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Cancel, this);
-    buttons->addButton("Export...", QDialogButtonBox::AcceptRole)->setDefault(true);
-    form->addRow(buttons);
-    Help::describe(m_quality, "Quality", "CD quality is fine for listening. The others take more space but survive further editing better.", {}, "files");
-    Help::describe(m_normalize, "As loud as possible", "Raises the whole song evenly until its loudest moment just fits.", {}, "files");
-    Help::describe(m_separate, "One file per channel", "Useful for mixing the song in another program. Such files are also called stems.", {}, "files");
-    Help::describe(m_fade, "Fade out", "Only for songs that repeat for ever: how long it takes to fade away after the first time through.", {}, "files");
-    connect(buttons, &QDialogButtonBox::accepted, this, &ExportDialog::run);
-    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    auto *box = new QComboBox(parent);
+    box->addItem("CD quality (44.1 kHz, 16 bit)", QPoint(44100, 16));
+    box->addItem("High quality (48 kHz, 24 bit)", QPoint(48000, 24));
+    box->addItem("For further editing (48 kHz, 32 bit float)", QPoint(48000, 32));
+    box->setCurrentIndex(1);
+    Help::describe(box, "Quality", "CD quality is fine for listening. The others take more space but survive further editing better.", {}, "files");
+    return box;
 }
 
-void ExportDialog::run()
+static QDoubleSpinBox *fadeBox(const Player::Length &len, QWidget *parent)
 {
-    QSettings settings;
-    const QString name = m_session->path().isEmpty() ? (m_session->song().title.isEmpty() ? QString("song") : m_session->song().title) : QFileInfo(m_session->path()).completeBaseName();
-    QString path = QFileDialog::getSaveFileName(this, "Export as a sound file", settings.value("exportFolder").toString() + "/" + name + ".wav", "WAV sound (*.wav)");
-    if (path.isEmpty()) return;
-    if (!path.endsWith(".wav", Qt::CaseInsensitive)) path += ".wav";
-    settings.setValue("exportFolder", QFileInfo(path).path());
-    Files::ExportOptions o;
-    o.sampleRate = m_quality->currentData().toPoint().x();
-    o.bits = m_quality->currentData().toPoint().y();
-    o.normalize = m_normalize->isChecked();
-    o.separateChannels = m_separate->isChecked();
-    o.fadeOutSeconds = m_fade->value();
-    m_session->stop();
+    auto *box = new QDoubleSpinBox(parent);
+    box->setRange(0, 60);
+    box->setDecimals(0);
+    box->setSuffix(" s");
+    box->setValue(len.loops ? 8 : 0);
+    box->setEnabled(len.loops);
+    Help::describe(box, "Fade out", "Only for songs that repeat for ever: how long it takes to fade away after the first time through.", {}, "files");
+    return box;
+}
 
-    // The work happens on another thread, so that the window stays alive.
+static Files::ExportOptions exportOptions(const QComboBox *quality, const QDoubleSpinBox *fade)
+{
+    Files::ExportOptions o;
+    o.sampleRate = quality->currentData().toPoint().x();
+    o.bits = quality->currentData().toPoint().y();
+    o.fadeOutSeconds = fade->value();
+    return o;
+}
+
+static QString songFileName(const Session *session)
+{
+    const QString name = session->path().isEmpty() ? Files::safeFileName(session->song().title) : QFileInfo(session->path()).completeBaseName();
+    return name.isEmpty() ? QString("My song") : name;
+}
+
+// Does the work on another thread, so that the window stays alive. True if it
+// was done; problems are shown to the user.
+static bool runExport(QWidget *parent, const std::function<QString(const std::function<bool(double)> &)> &work)
+{
     std::atomic<double> progress{0};
     std::atomic<bool> cancelled{false};
-    QStringList written;
-    const SongPtr song = m_session->songPtr();
-    auto job = std::async(std::launch::async, [&] {
-        return Files::exportWav(song, path, o, [&](double p) { progress = p; return !cancelled; }, &written);
-    });
-    QProgressDialog bar("Exporting...", "Cancel", 0, 1000, this);
+    auto job = std::async(std::launch::async, [&] { return work([&](double p) { progress = p; return !cancelled; }); });
+    QProgressDialog bar("Exporting...", "Cancel", 0, 1000, parent);
     bar.setWindowModality(Qt::WindowModal);
     bar.setMinimumDuration(300);
     while (job.wait_for(std::chrono::milliseconds(30)) != std::future_status::ready) {
@@ -394,9 +379,223 @@ void ExportDialog::run()
     }
     const QString error = job.get();
     bar.reset();
-    if (cancelled) return;
-    if (!error.isEmpty()) { QMessageBox::warning(this, "Could not export", error); return; }
-    QMessageBox::information(this, "Finished", written.size() == 1 ? "Your song was saved as\n" + written.first() : QString("%1 files were written to\n%2").arg(written.size()).arg(QFileInfo(path).path()));
+    if (cancelled) return false;
+    if (!error.isEmpty()) QMessageBox::warning(parent, "Could not export", error);
+    return error.isEmpty();
+}
+
+ExportDialog::ExportDialog(Session *session, QWidget *parent) : QDialog(parent), m_session(session)
+{
+    setWindowTitle("Export as a sound file");
+    setMinimumWidth(440);
+    auto *form = new QFormLayout(this);
+    form->setVerticalSpacing(9);
+    form->addRow(wrapped("Turns your finished song into a WAV file that any music player, phone or video editor can play.", this));
+    m_quality = qualityBox(this);
+    m_normalize = new QCheckBox("Make it as loud as possible", this);
+    m_normalize->setChecked(true);
+    const Player::Length len = Player::measure(session->songPtr());
+    m_fade = fadeBox(len, this);
+    form->addRow("Quality", m_quality);
+    form->addRow(m_normalize);
+    form->addRow("Fade out at the end", m_fade);
+    form->addRow(wrapped(QString("The song is %1:%2 long%3").arg(int(len.seconds) / 60).arg(int(len.seconds) % 60, 2, 10, QChar('0'))
+                             .arg(len.loops ? " and then jumps back to repeat for ever. The file will play it once and then fade out." : "."), this, true));
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Cancel, this);
+    buttons->addButton("Export...", QDialogButtonBox::AcceptRole)->setDefault(true);
+    form->addRow(buttons);
+    Help::describe(m_normalize, "As loud as possible", "Raises the whole song evenly until its loudest moment just fits.", {}, "files");
+    connect(buttons, &QDialogButtonBox::accepted, this, &ExportDialog::run);
+    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+}
+
+void ExportDialog::run()
+{
+    QSettings settings;
+    QString path = QFileDialog::getSaveFileName(this, "Export as a sound file", settings.value("exportFolder").toString() + "/" + songFileName(m_session) + ".wav", "WAV sound (*.wav)");
+    if (path.isEmpty()) return;
+    if (!path.endsWith(".wav", Qt::CaseInsensitive)) path += ".wav";
+    settings.setValue("exportFolder", QFileInfo(path).path());
+    Files::ExportOptions o = exportOptions(m_quality, m_fade);
+    o.normalize = m_normalize->isChecked();
+    m_session->stop();
+    const SongPtr song = m_session->songPtr();
+    if (!runExport(this, [&](const auto &progress) { return Files::exportWav(song, path, o, progress); })) return;
+    QMessageBox::information(this, "Finished", "Your song was saved as\n" + path);
+    accept();
+}
+
+// ================================================================== stems ===
+
+enum { kNumber = Qt::UserRole, kOwnName };     // kept with every line of the list
+
+StemsDialog::StemsDialog(Session *session, QWidget *parent) : QDialog(parent), m_session(session)
+{
+    setWindowTitle("Export stems");
+    resize(600, std::min(620, screen()->availableGeometry().height() * 4 / 5));
+    auto *box = new QVBoxLayout(this);
+    box->addWidget(wrapped("Takes your song apart into several sound files, called stems, so that you can mix it in another program. All of them start together and are equally long: put them on top of each other and you have the song again.", this));
+    auto *top = new QFormLayout;
+    m_by = new QComboBox(this);
+    m_by->addItem("Each channel", int(Files::StemsBy::Channel));
+    m_by->addItem("Each instrument", int(Files::StemsBy::Instrument));
+    top->addRow("One file for", m_by);
+    box->addLayout(top);
+
+    m_list = new QTreeWidget(this);
+    m_list->setRootIsDecorated(false);
+    m_list->setAllColumnsShowFocus(true);
+    m_list->setUniformRowHeights(true);
+    m_list->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    m_list->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    box->addWidget(m_list, 1);
+
+    auto *tools = new QHBoxLayout;
+    auto *all = new QPushButton("Tick all", this), *none = new QPushButton("Untick all", this);
+    m_together = new QPushButton("Put together...", this);
+    for (QPushButton *b : {all, none, m_together}) { b->setAutoDefault(false); tools->addWidget(b); }
+    tools->addStretch(1);
+    box->addLayout(tools);
+    box->addWidget(wrapped("Double-click a file name to change it. To get one file for several parts, such as all drums, select them with Ctrl held down and press \"Put together\".", this, true));
+
+    auto *form = new QFormLayout;
+    const Player::Length len = Player::measure(session->songPtr());
+    m_seconds = len.seconds;
+    m_quality = qualityBox(this);
+    m_fade = fadeBox(len, this);
+    form->addRow("Quality", m_quality);
+    form->addRow("Fade out at the end", m_fade);
+    box->addLayout(form);
+    m_summary = wrapped({}, this, true);
+    box->addWidget(m_summary);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Cancel, this);
+    m_export = buttons->addButton("Export...", QDialogButtonBox::AcceptRole);
+    m_export->setDefault(true);
+    box->addWidget(buttons);
+
+    Help::describe(m_by, "One file for", "\"Each channel\" follows the columns of the pattern. \"Each instrument\" is better if several sounds share a channel, or if one sound uses several.", {}, "files");
+    Help::describe(m_list, "Parts of the song", "Only what is ticked gets a file. Double-click a file name to change it. Parts with the same file name go into one file together.", {}, "files");
+    Help::describe(all, "Tick all", "Gives every part in the list a file.", {}, "files");
+    Help::describe(none, "Untick all", "Then tick only those that you need.", {}, "files");
+    Help::describe(m_together, "Put together", "Mixes the selected parts into one file, for example all drums. Hold Ctrl or Shift to select several.", {}, "files");
+
+    connect(m_by, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &StemsDialog::fill);
+    connect(m_list, &QTreeWidget::itemChanged, this, &StemsDialog::changed);
+    connect(m_list, &QTreeWidget::itemSelectionChanged, this, &StemsDialog::updateState);
+    // Only the file name can be edited, not the other columns.
+    connect(m_list, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem *it) { m_list->editItem(it, 1); });
+    for (auto [button, state] : {std::pair(all, Qt::Checked), std::pair(none, Qt::Unchecked)})
+        connect(button, &QPushButton::clicked, this, [this, state = state] { for (int i = 0; i < m_list->topLevelItemCount(); ++i) m_list->topLevelItem(i)->setCheckState(0, state); });
+    connect(m_together, &QPushButton::clicked, this, [this] {
+        bool ok = false;
+        const QString name = QInputDialog::getText(this, "Put together", "Name of the file with these parts, for example Drums:", QLineEdit::Normal, {}, &ok);
+        if (ok) combine(name);
+    });
+    connect(m_quality, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &StemsDialog::updateState);
+    connect(m_fade, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &StemsDialog::updateState);
+    connect(buttons, &QDialogButtonBox::accepted, this, &StemsDialog::run);
+    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    fill();
+}
+
+Files::StemsBy StemsDialog::by() const { return Files::StemsBy(m_by->currentData().toInt()); }
+
+void StemsDialog::fill()
+{
+    const QSignalBlocker quiet(m_list);
+    m_list->clear();
+    const QString kind = by() == Files::StemsBy::Channel ? "Channel" : "Instrument";
+    m_list->setHeaderLabels({kind, "File name", "Notes"});
+    for (const Files::StemPart &p : Files::stemParts(m_session->song(), by())) {
+        const QString number = QString::number(p.number).rightJustified(2, '0');
+        QString file = Files::safeFileName(number + " " + p.name);
+        if (p.name.isEmpty()) file = kind + " " + number;
+        auto *it = new QTreeWidgetItem(m_list, {number + (p.name.isEmpty() ? "" : "  " + p.name) + (p.muted ? " (muted)" : ""), file, QString::number(p.notes)});
+        it->setFlags(it->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsEditable);
+        it->setCheckState(0, p.muted ? Qt::Unchecked : Qt::Checked);
+        it->setData(0, kNumber, p.number);
+        it->setData(0, kOwnName, file);
+        it->setTextAlignment(2, int(Qt::AlignRight | Qt::AlignVCenter));
+        it->setForeground(2, Theme::current().dim);
+    }
+    m_list->headerItem()->setTextAlignment(2, int(Qt::AlignRight | Qt::AlignVCenter));
+    m_list->header()->setStretchLastSection(false);
+    m_list->header()->setSectionsClickable(false);
+    for (int column : {0, 1}) m_list->header()->setSectionResizeMode(column, QHeaderView::Stretch);
+    m_list->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    updateState();
+}
+
+void StemsDialog::changed(QTreeWidgetItem *item, int column)
+{
+    if (column == 1) {
+        const QSignalBlocker quiet(m_list);
+        const QString name = Files::safeFileName(item->text(1));
+        item->setText(1, name.isEmpty() ? item->data(0, kOwnName).toString() : name);
+    }
+    updateState();
+}
+
+void StemsDialog::combine(const QString &name)
+{
+    for (QTreeWidgetItem *it : m_list->selectedItems()) {
+        it->setText(1, name);
+        it->setCheckState(0, Qt::Checked);
+    }
+}
+
+std::vector<Files::Stem> StemsDialog::stems() const
+{
+    std::vector<Files::Stem> list;
+    for (int i = 0; i < m_list->topLevelItemCount(); ++i) {
+        const QTreeWidgetItem *it = m_list->topLevelItem(i);
+        if (it->checkState(0) != Qt::Checked) continue;
+        // Windows does not tell "Drums" from "drums", so neither do we.
+        auto same = std::find_if(list.begin(), list.end(), [&](const Files::Stem &s) { return !s.name.compare(it->text(1), Qt::CaseInsensitive); });
+        if (same == list.end()) same = list.insert(list.end(), {it->text(1), {}});
+        same->numbers.push_back(it->data(0, kNumber).toInt());
+    }
+    return list;
+}
+
+void StemsDialog::updateState()
+{
+    m_together->setEnabled(m_list->selectedItems().size() > 1);
+    const int files = int(stems().size());
+    m_export->setEnabled(files > 0);
+    const Files::ExportOptions o = exportOptions(m_quality, m_fade);
+    const double megabytes = (m_seconds + o.fadeOutSeconds) * o.sampleRate * 2 * o.bits / 8 * files / 1e6;
+    if (m_list->topLevelItemCount() == 0) m_summary->setText("There are no notes in this song yet.");
+    else if (files == 0) m_summary->setText("Tick at least one part.");
+    else m_summary->setText(QString("%1 of %2 each, together about %3.").arg(files == 1 ? QString("1 file") : QString("%1 files").arg(files))
+                                .arg(QString("%1:%2").arg(int(m_seconds + o.fadeOutSeconds) / 60).arg(int(m_seconds + o.fadeOutSeconds) % 60, 2, 10, QChar('0')))
+                                .arg(megabytes < 1000 ? QString("%1 MB").arg(std::ceil(megabytes)) : QString("%1 GB").arg(megabytes / 1000, 0, 'f', 1)));
+}
+
+void StemsDialog::run()
+{
+    QSettings settings;
+    const QString name = songFileName(m_session) + " stems";
+    const QString parent = QFileDialog::getExistingDirectory(this, "Where should the new folder \"" + name + "\" go?", settings.value("exportFolder").toString());
+    if (parent.isEmpty()) return;
+    settings.setValue("exportFolder", parent);
+    const QString folder = QDir(parent).filePath(name);
+    const auto files = stems();
+    const auto old = std::count_if(files.begin(), files.end(), [&](const Files::Stem &s) { return QFileInfo::exists(folder + "/" + s.name + ".wav"); });
+    if (old && QMessageBox::question(this, "Replace the files?", QString("%1 of these files %2 already in\n%3\n\nReplace %4?").arg(old).arg(old == 1 ? "is" : "are", folder, old == 1 ? "it" : "them")) != QMessageBox::Yes) return;
+    if (!QDir().mkpath(folder)) { QMessageBox::warning(this, "Could not export", "Could not make the folder\n" + folder); return; }
+    m_session->stop();
+    const SongPtr song = m_session->songPtr();
+    const Files::ExportOptions o = exportOptions(m_quality, m_fade);
+    const Files::StemsBy how = by();
+    QStringList written;
+    if (!runExport(this, [&](const auto &progress) { return Files::exportStems(song, folder, how, files, o, progress, &written); })) {
+        QDir().rmdir(folder);                  // does nothing if there is anything in it
+        return;
+    }
+    const int silent = int(files.size()) - int(written.size());
+    QMessageBox::information(this, "Finished", QString("%1 written to\n%2").arg(written.size() == 1 ? QString("1 file was") : QString("%1 files were").arg(written.size()), folder)
+                                                   + (silent ? QString("\n\n%1 left out, because nothing can be heard in %2.").arg(silent == 1 ? QString("1 file was") : QString("%1 files were").arg(silent), silent == 1 ? "it" : "them") : QString()));
     accept();
 }
 

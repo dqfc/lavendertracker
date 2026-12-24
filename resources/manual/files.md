@@ -14,10 +14,22 @@ While you work, the program also keeps a hidden safety copy of unsaved changes, 
 |---|---|
 | Quality | *High quality* is a good choice. *CD quality* makes smaller files. |
 | Make it as loud as possible | Leave it on. |
-| One file for each channel | For mixing the song in another program. |
 | Fade out | Only for songs that repeat for ever. |
 
 WAV files are large. To send one by message, turn it into an MP3 with a free program such as Audacity.
+
+## Stems: one file for each part
+
+**File, Export stems** ({key:export-stems}) takes the song apart into several WAV files, for example one with the drums and one with the bass. Musicians call them stems. Use them to mix the song in another program, to make a remix, or to send a singer everything but the melody.
+
+1. Choose whether **each channel** or **each instrument** gets a file. Channels are the columns of the pattern. Instruments are better if several sounds share a channel.
+2. Untick what you do not need.
+3. To get one file for several parts, such as all drums, select them with Ctrl held down and press **Put together**.
+4. Press **Export** and choose a place. The files go into a new folder there.
+
+In the other program, put every file on a track of its own, all starting at the very beginning. They are equally long, so they fit exactly. Together, at full volume, they are the whole song.
+
+Channels that you have muted on the Mixer page are not ticked at first. Volume, panning and effects are part of the files, just as you hear them.
 
 ## Sharing with other trackers
 

@@ -2,6 +2,7 @@
 #pragma once
 
 #include "../core/song.h"
+#include "../io/files.h"
 
 #include <QDialog>
 #include <functional>
@@ -19,6 +20,7 @@ class QPushButton;
 class QSpinBox;
 class QTimer;
 class QTreeWidget;
+class QTreeWidgetItem;
 struct DemoSong;
 
 // "Find anything" (Ctrl+F): type a few letters to find commands, effects,
@@ -89,8 +91,32 @@ private:
     void run();
     Session *m_session;
     QComboBox *m_quality;
-    QCheckBox *m_separate, *m_normalize;
+    QCheckBox *m_normalize;
     QDoubleSpinBox *m_fade;
+};
+
+// Takes the song apart into one sound file per channel or instrument.
+class StemsDialog : public QDialog {
+    Q_OBJECT
+public:
+    explicit StemsDialog(Session *session, QWidget *parent = nullptr);
+    std::vector<Files::Stem> stems() const;    // what is ticked, by file
+    Files::StemsBy by() const;
+    // Gives the selected parts one file together.
+    void combine(const QString &name);
+
+private:
+    void fill();
+    void changed(QTreeWidgetItem *item, int column);
+    void updateState();
+    void run();
+    Session *m_session;
+    double m_seconds;                          // the length of the song
+    QComboBox *m_by, *m_quality;
+    QTreeWidget *m_list;
+    QPushButton *m_together, *m_export;
+    QDoubleSpinBox *m_fade;
+    QLabel *m_summary;
 };
 
 class EchoDialog : public QDialog {

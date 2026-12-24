@@ -125,7 +125,7 @@ Every key can be changed under **Help, Change shortcuts**. There you can also sw
 - The Impulse Tracker effects, envelopes, filters, new note actions and volume column
 - A library of 72 ready-made sounds, from chiptune waves to a real grand piano, and an editor for your own recordings
 - Opens .it, .xm, .s3m and .mod. Saves .lavender and .it
-- Exports WAV files, as one file or one per channel
+- Exports WAV files: the whole song, or stems with one file for each channel, each instrument or any group of them
 - Dark and light colours, and safety copies in case of a crash
 
 It does not support plug-ins (VST), MIDI, or saving as .xm, .s3m or .mod. In old MOD, XM and S3M songs, a few unusual effects sound slightly different from the original programs.

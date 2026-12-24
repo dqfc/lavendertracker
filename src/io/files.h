@@ -52,14 +52,36 @@ QString soundFileFilter();                     // for file dialogs
 struct ExportOptions {
     int sampleRate = 48000;
     int bits = 24;                             // 16 or 24, or 32 for float
-    bool separateChannels = false;             // one file per channel
     double fadeOutSeconds = 0;                 // for songs that loop for ever
     double maxTailSeconds = 8;                 // let the last notes ring out
     bool normalize = false;
 };
 // progress gets 0..1 and returns false to cancel.
 QString exportWav(const SongPtr &song, const QString &path, const ExportOptions &options,
-                  const std::function<bool(double)> &progress, QStringList *written = nullptr);
+                  const std::function<bool(double)> &progress);
+
+// Stems: the song taken apart into several files, for mixing it elsewhere.
+enum class StemsBy { Channel, Instrument };
+struct StemPart {
+    int number = 0;                            // of the channel or instrument, from 1
+    QString name;                              // may be empty
+    int notes = 0;
+    bool muted = false;
+};
+struct Stem {
+    QString name;                              // of the file, without .wav
+    std::vector<int> numbers;                  // the parts that go into it
+};
+// The channels or instruments that play any notes.
+std::vector<StemPart> stemParts(const Song &song, StemsBy by);
+// All files get the same length and are made louder or quieter by the same
+// amount, so that together they are the song again, just loud enough not to
+// distort. `written` gets the files; parts that stay silent have none. Files
+// of the same name are replaced, but only once everything has gone well.
+QString exportStems(const SongPtr &song, const QString &folder, StemsBy by, const std::vector<Stem> &stems, const ExportOptions &options,
+                    const std::function<bool(double)> &progress, QStringList *written = nullptr);
+// Without the characters that Windows, Linux or macOS do not allow in names.
+QString safeFileName(const QString &name);
 }
 
 // Little-endian reader that refuses to run past the end of the data.
