@@ -1,8 +1,10 @@
 A music tracker in the style of Impulse Tracker, Schism Tracker and OpenMPT, made for people who have never used one. Everything is explained inside the program: take the guided tour, point at anything, or press F1 for the manual.
 
-## New in 1.0.3
+## New in 1.1.0
 
-- One more song at the end of **File, Open demo songs**: "marmelade dream" by skybax. It is the longest one, and has the most channels.
+- **File, Export stems** takes a song apart into several sound files, for mixing it in another program: one for each channel, one for each instrument, or one for any group of them, such as all drums. Together they are exactly the whole song.
+- This replaces the option "One file for each channel" under **File, Export as a sound file**. In loud songs, its files did not quite add up to the song.
+- An export now replaces an existing file only once it has succeeded.
 
 ## Download
 
@@ -22,7 +24,7 @@ Make the file executable (in its properties, or with `chmod +x`) and start it. I
 - Pattern editor, song order, sample editor, instrument page and mixer
 - 18 demo songs, a guided tour and a manual
 - A library of 72 ready-made sounds: drums, basses, chiptune waves, and recordings of a grand piano, strings, wind instruments, a drum kit and more. All are free to use in your music
-- Opens .it, .xm, .s3m and .mod. Saves .lavender and .it, and exports WAV
+- Opens .it, .xm, .s3m and .mod. Saves .lavender and .it, and exports WAV files or stems
 - Shortcuts that follow a few simple rules, can all be changed, and include a classic tracker set
 
 It does not support plug-ins (VST) or MIDI. To load MP3, FLAC or OGG files as sounds, the free program [ffmpeg](https://ffmpeg.org) must be installed; the `.deb` file brings it along. WAV files always work.
