@@ -20,8 +20,31 @@ defaults:
     shell: bash
 
 jobs:
+  # A new version is pushed as a branch and a tag. Both are the same commit, so
+  # only the tag is built. If in doubt, it builds.
+  once:
+    name: Is this build needed?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      needed: ${{ steps.look.outputs.needed }}
+    steps:
+      - id: look
+        run: |
+          needed=true
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_TYPE" = branch ]; then
+            tags=$(git ls-remote --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" 'v*' || true)
+            if grep -q "^$GITHUB_SHA" <<< "$tags"; then
+              needed=false
+              echo "This commit is a version, which its tag builds." | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          echo "needed=$needed" | tee -a "$GITHUB_OUTPUT"
+
   linux:
     name: Linux
+    needs: once
+    if: needs.once.outputs.needed == 'true'
     runs-on: ubuntu-latest
     # Built on an old system on purpose: the result runs there and on anything newer.
     container: ubuntu:22.04
@@ -154,6 +177,8 @@ jobs:
 
   windows:
     name: Windows
+    needs: once
+    if: needs.once.outputs.needed == 'true'
     runs-on: windows-2022
     timeout-minutes: 45
     env:
