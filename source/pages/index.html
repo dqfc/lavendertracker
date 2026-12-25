@@ -94,7 +94,8 @@
 {{windows}}
     <li class="card">
       <div><b>Ubuntu, Debian, Linux Mint</b><span>For Ubuntu 22.04, Debian 12 or newer, 64-bit. Run these commands once in a terminal, and new versions arrive with your system updates:</span>
-<pre class="wrap-text"><code>sudo wget -O /etc/apt/sources.list.d/dqfc.sources {{site}}apt/dqfc.sources
+<pre class="wrap-text"><code>sudo wget -O /etc/apt/keyrings/dqfc.gpg https://dqfc.github.io/apt/dqfc.gpg
+echo "deb [signed-by=/etc/apt/keyrings/dqfc.gpg arch=amd64] https://dqfc.github.io/apt stable main" | sudo tee /etc/apt/sources.list.d/dqfc.list
 sudo apt update
 sudo apt install lavendertracker</code></pre>
 <span>Or download the file, and run <code>sudo apt install ./{{deb-name}}</code> in its folder.</span></div>
@@ -114,7 +115,8 @@ sudo apt install lavendertracker</code></pre>
   <details><summary>May I sell music that I make with it?</summary><p>Yes. Your music is yours. The built-in sounds may be used in any music without asking or naming anyone.</p></details>
   <details><summary>Do I need a piano keyboard, or to know music theory?</summary><p>Neither. Two rows of your computer keyboard work as the piano, and the program can mark the keys that sound good together. If you are curious, the manual has <a href="manual/music.html">a page of theory</a> that saves a lot of trial and error.</p></details>
   <details><summary>Windows warns me about the program. Why?</summary><p>The program is not signed, because certificates for that cost money. Choose <b>More info</b>, then <b>Run anyway</b>. If you want to be sure that your download is the original, compare it with the <a href="download/SHA256SUMS.txt">checksums</a>.</p></details>
-  <details><summary>What do the commands for Ubuntu and Debian change?</summary><p>The first one adds one file to your system. It has the address of our package repository and the key that its packages are signed with, <code>{{key}}</code>. The key counts for this repository only. To take it out again, run <code>sudo rm /etc/apt/sources.list.d/dqfc.sources</code>.</p></details>
+  <details><summary>What do the commands for Ubuntu and Debian change?</summary><p>The first one saves the key that the packages are signed with, <code>CA63 AA88 E41A D522 D4BD CD0F 1947 3B04 EE3C C5EE</code>. The key counts for this repository only. The second one adds the address of the repository to your system. It has our other programs too, but nothing is installed unless you ask for it. To take it out again, run <code>sudo rm /etc/apt/sources.list.d/dqfc.list /etc/apt/keyrings/dqfc.gpg</code>.</p></details>
+  <details><summary>I used the commands for Ubuntu and Debian before 25 December 2026. Do I have to change anything?</summary><p>No. The package repository has moved to a new address, but the old one still gets new versions. To move to the new one, run <code>sudo rm /etc/apt/sources.list.d/dqfc.sources</code>, then the <a href="#download">commands above</a>. Your songs and settings stay as they are.</p></details>
   <details><summary>Is there a version for macOS?</summary><p>No, and building it there has not been tried. The libraries it uses, Qt and SDL, do exist for macOS. The <a href="source-code.html">source code</a> is there if you want to try.</p></details>
   <details><summary>Can I load MP3, FLAC or OGG files as sounds?</summary><p>Yes, if the free program <a href="https://ffmpeg.org">ffmpeg</a> is installed. The <code>.deb</code> file brings it along. WAV files always work.</p></details>
 </section>

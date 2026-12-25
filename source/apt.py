@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Keeps the package repository for Ubuntu and Debian, in the folder "apt".
+"""Keeps the old address of the package repository, in the folder "apt".
+
+The repository is now in https://github.com/dqfc/apt. This one only gets new
+versions of Lavender Tracker, for computers that were set up before the move.
 
     source/apt.py add FILE.deb ...        add packages, from any project
     source/apt.py remove NAME [VERSION]   take a package out again

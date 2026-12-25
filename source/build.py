@@ -381,9 +381,7 @@ def downloads():
     if missing := set(names.values()) - present:
         sys.exit(f"The folder download lacks {', '.join(sorted(missing))}")
     write("download/SHA256SUMS.txt", "".join(f"{hashlib.sha256((folder / n).read_bytes()).hexdigest()}  {n}\n" for n in sorted(names.values())))
-    key = subprocess.run(["gpg", "--batch", "--with-colons", "--show-keys", out / "apt/dqfc.asc"], capture_output=True, text=True, check=True).stdout
-    key = re.search(r"^fpr:+([0-9A-F]{40}):", key, re.M)[1]
-    values = {"version": version, "site": SITE, "key": " ".join(re.findall("....", key)), "windows": (HERE / "pages" / ("windows-setup.html" if "setup" in names else "windows-zip.html")).read_text()}
+    values = {"version": version, "site": SITE, "windows": (HERE / "pages" / ("windows-setup.html" if "setup" in names else "windows-zip.html")).read_text()}
     for key, name in names.items():
         values[key] = f"download/{name}"
         values[f"{key}-name"] = name

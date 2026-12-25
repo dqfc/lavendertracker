@@ -29,20 +29,15 @@ To look at it before pushing, run `python3 -m http.server` in this folder and op
 
 ## The package repository
 
-The folder `apt` is a repository for Ubuntu and Debian. Computers that use it get new versions with their system updates. GitHub adds Lavender Tracker to it with every release. To add another package, or one that you made yourself:
+The repository for Ubuntu and Debian is in [dqfc/apt](https://github.com/dqfc/apt), together with our other programs. It looks for a new release of Lavender Tracker every hour and adds its `.deb` file by itself. Its README explains how to add another program.
 
-```bash
-source/apt.py add some-program_1.0_amd64.deb
-```
+If its key changes, change the fingerprint in `source/pages/index.html` too.
 
-Then commit and push. `source/apt.py list` shows what is in it, and `source/apt.py remove some-program` takes something out. A few rules:
+### The old address
 
-- Every change needs a new version number, or computers will not notice it.
-- The three newest versions of each package are kept.
-- A package can have up to 100 MB, and the whole website about 1 GB.
-- Only add packages that you trust and may pass on. They are installed with full rights on every computer that asks for them.
+Until 25 December 2026, the repository was in the folder `apt` here. Computers that were set up before then still look there, so GitHub keeps adding every release of Lavender Tracker to it with `source/apt.py`. Do not add anything else.
 
-The tool needs the secret key that signs the repository, in `gpg`. GitHub has a copy, as the secret `APT_SIGNING_KEY`. **Keep a backup of it.** If it is lost, everybody has to set up the repository again:
+It is signed with a key of its own. GitHub has it as the secret `APT_SIGNING_KEY` of this repository. **Keep a backup of it** for as long as the old address is in use:
 
 ```bash
 gpg --armor --export-secret-keys "dqfc package repository" > apt-signing-key.asc
