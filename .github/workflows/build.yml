@@ -296,7 +296,7 @@ jobs:
             --verify-tag --title "Lavender Tracker $version" --notes-file notes.md
 
   apt:
-    name: Package repository
+    name: Old address of the package repository
     needs: release
     permissions:
       contents: write

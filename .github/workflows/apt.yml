@@ -1,7 +1,8 @@
-# Puts the .deb file of a release into the package repository for Ubuntu and
-# Debian, which is on the gh-pages branch, and then installs it from there.
+# The package repository for Ubuntu and Debian is in dqfc/apt, which fetches new
+# releases by itself. This keeps its old address up to date, on the gh-pages
+# branch, for computers that were set up before it moved.
 # The Build workflow runs this after each release.
-name: Update the package repository
+name: Update the old package repository
 
 on:
   workflow_call:
@@ -71,7 +72,7 @@ jobs:
     env:
       DEBIAN_FRONTEND: noninteractive
     steps:
-      - name: Follow the instructions of the website
+      - name: Install it from the old address
         run: |
           apt-get update
           apt-get install -y --no-install-recommends wget ca-certificates

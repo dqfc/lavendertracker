@@ -12,10 +12,14 @@ Ready-made versions for Windows and Linux are on [the website](https://dqfc.gith
 - **Ubuntu, Debian, Linux Mint and similar:** use the commands below. It needs Ubuntu 22.04, Debian 12 or newer.
 - **Any other Linux:** download the `.AppImage` file, make it executable and start it.
 
-On Ubuntu and Debian, these commands add the package repository, so that new versions arrive with your system updates:
+On Ubuntu and Debian, these commands add [our package repository](https://github.com/dqfc/apt), so that new versions arrive with your system updates:
 
 ```bash
-sudo wget -O /etc/apt/sources.list.d/dqfc.sources https://dqfc.github.io/lavendertracker/apt/dqfc.sources
+sudo wget -O /etc/apt/keyrings/dqfc.gpg https://dqfc.github.io/apt/dqfc.gpg
+```
+
+```bash
+echo "deb [signed-by=/etc/apt/keyrings/dqfc.gpg arch=amd64] https://dqfc.github.io/apt stable main" | sudo tee /etc/apt/sources.list.d/dqfc.list
 ```
 
 ```bash
@@ -158,13 +162,13 @@ ctest --test-dir build --output-on-failure
 
 They also check the explanations: a control without help text, a manual page that mentions an unknown command, or two commands on the same key make them fail.
 
-GitHub builds and tests every push for Linux and Windows (`.github/workflows/build.yml`). To publish a release, change the version in `CMakeLists.txt` and the text in `packaging/release-notes.md`, then push a tag with the same number, such as `v1.0.0`. GitHub also adds the new `.deb` file to the package repository. The website, with its own downloads, is on the `gh-pages` branch; its README explains how to rebuild it after a release.
+GitHub builds and tests every push for Linux and Windows (`.github/workflows/build.yml`). To publish a release, change the version in `CMakeLists.txt` and the text in `packaging/release-notes.md`, then push a tag with the same number, such as `v1.0.0`. The [package repository](https://github.com/dqfc/apt) looks for a new `.deb` file every hour. GitHub also adds it to the repository's old address, for computers that still use that one. The website, with its own downloads, is on the `gh-pages` branch; its README explains how to rebuild it after a release.
 
 ## Licence
 
 Lavender Tracker is free software under the [MIT licence](LICENSE), except for the songs in `resources/songs`.
 
-"dragon atlas" by radix is in the public domain. The other five songs belong to their composers: zaiko of torment, dalezy, ko0x, LHS, and rez and kenet. We found no licence for them, so ask the composer before you use one elsewhere. If you made one of them and do not want it here, tell us and we will take it out. The [credits](resources/songs/CREDITS.md) name them all.
+"dragon atlas" by radix is in the public domain. The songs by other musicians belong to their composers, whom the [credits](resources/songs/CREDITS.md) name as far as we know them. We found no licence for these songs, so ask the composer before you use one elsewhere. If you made one of them and do not want it here, tell us and we will take it out.
 
 The recorded sounds in `resources/sounds` were made by other people and are in the public domain (CC0). They come from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL), [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) and [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums). Thank you! The [full list](resources/sounds/CREDITS.md) names every file. All other sounds are computed by the program. You may use any of them in your music, also commercially, without asking or naming anyone.
 
